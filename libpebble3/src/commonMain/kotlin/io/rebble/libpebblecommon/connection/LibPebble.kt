@@ -103,6 +103,7 @@ import kotlinx.coroutines.launch
 import kotlinx.io.files.Path
 import kotlinx.serialization.json.JsonObject
 import org.koin.core.Koin
+import org.koin.core.module.Module
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -370,6 +371,13 @@ public interface WebServices {
     public suspend fun checkForFirmwareUpdate(watch: WatchInfo, force: Boolean): FirmwareUpdateCheckResult
     public fun uploadMemfaultChunk(chunk: ByteArray, watchInfo: WatchInfo)
     public fun uploadAnalyticsHeartbeat(payload: ByteArray, watchInfo: WatchInfo)
+
+    /**
+     * A timeline token for an app that isn't in the user's locker (e.g. sideloaded) —
+     * Pebble.getTimelineToken()'s fallback path when there's no locker user_token. Default is null;
+     * a Rebble-backed implementation queries the sandbox-token endpoint.
+     */
+    suspend fun getSandboxTimelineToken(uuid: Uuid): String? = null
 }
 
 public interface TokenProvider {
@@ -708,10 +716,10 @@ public class LibPebble3 internal constructor(
             proxyTokenProvider: StateFlow<String?>,
             transcriptionProvider: TranscriptionProvider,
             injectedPKJSHttpInterceptors: InjectedPKJSHttpInterceptors = InjectedPKJSHttpInterceptors(emptyList()),
-            pluginOAuthApi: PluginOAuthApi? = null,
-            strings: StateFlow<LibPebbleStrings> = MutableStateFlow(LibPebbleStrings()),
+            /** Platform bindings replacing the defaults; see [initKoin]. */
+            platformOverrides: List<Module> = emptyList(),
         ): LibPebble {
-            koin = initKoin(defaultConfig, webServices, appContext, tokenProvider, proxyTokenProvider, transcriptionProvider, injectedPKJSHttpInterceptors, pluginOAuthApi, strings)
+            koin = initKoin(defaultConfig, webServices, appContext, tokenProvider, proxyTokenProvider, transcriptionProvider, injectedPKJSHttpInterceptors, platformOverrides)
             // Reads the persisted config (not defaultConfig), but must still precede anything that
             // touches Kable's shared central manager. Every Koin single here is lazy, and Kable is
             // only reached on the first scan/connect, which happens after create() returns.
