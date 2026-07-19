@@ -7,11 +7,11 @@ import io.rebble.libpebblecommon.connection.WatchManager
 import io.rebble.libpebblecommon.connection.bt.ble.transport.impl.kableBleScanner
 import kotlinx.coroutines.flow.Flow
 
-//expect fun libpebbleBleScanner(): BleScanner
+expect fun libpebbleBleScanner(bleConfigFlow: BleConfigFlow): BleScanner
 
-internal fun bleScanner(bleConfigFlow: BleConfigFlow): BleScanner
- = kableBleScanner(bleConfigFlow)
-// = libpebbleBleScanner()
+fun bleScanner(bleConfigFlow: BleConfigFlow): BleScanner
+ = libpebbleBleScanner(bleConfigFlow)
+
 
 internal interface BleScanner {
     fun scan(): Flow<BleScanResult>

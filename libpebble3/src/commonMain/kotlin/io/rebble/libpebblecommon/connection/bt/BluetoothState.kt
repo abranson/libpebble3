@@ -27,6 +27,13 @@ internal expect fun nativeBluetoothStateFlow(appContext: AppContext): Flow<Bluet
 
 internal expect fun locationServicesBlockScanning(appContext: AppContext): Boolean
 
+/**
+ * Whether BLE scanning prerequisites are met. Backed by Kable's availability API on
+ * android/ios (covers e.g. Android <12 location-services requirement); adapter power
+ * state on jvm/Linux.
+ */
+internal expect fun bluetoothAvailabilityFlow(appContext: AppContext): Flow<Boolean>
+
 internal class RealBluetoothStateProvider(
     private val libPebbleCoroutineScope: LibPebbleCoroutineScope,
     private val appContext: AppContext,
@@ -38,7 +45,17 @@ internal class RealBluetoothStateProvider(
 
     override fun init() {
         libPebbleCoroutineScope.launch {
-            nativeBluetoothStateFlow(appContext).collect { _state.value = it }
+            bluetoothAvailabilityFlow(appContext).collect { available ->
+                _scanningAvailable.value = available
+                if (nativeFlow == null) {
+                    _state.value = if (available) BluetoothState.Enabled else BluetoothState.Disabled
+                }
+            }
+        }
+        if (nativeFlow != null) {
+            libPebbleCoroutineScope.launch {
+                nativeFlow.collect { _state.value = it }
+            }
         }
     }
 }
