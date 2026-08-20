@@ -121,7 +121,8 @@ public sealed interface ConnectedPebbleDevice :
     ConnectedPebble.CompanionAppControl,
     ConnectedPebble.Screenshot,
     ConnectedPebble.Language,
-    ConnectedPebble.Health
+    ConnectedPebble.Health,
+    ConnectedPebble.TimelineControl
 
 /**
  * Put all specific functionality here, rather than directly in [ConnectedPebbleDevice].
@@ -245,22 +246,28 @@ public object ConnectedPebble {
         public suspend fun requestHealthData(fullSync: Boolean): Boolean
     }
 
-    internal class Services internal constructor(
-        internal val debug: Debug,
-        internal val appRunState: AppRunState,
-        internal val firmware: FirmwareUpdater,
-        internal val messages: Messages,
-        internal val time: Time,
-        internal val appMessages: AppMessages,
-        internal val logs: Logs,
-        internal val coreDump: CoreDump,
-        internal val music: Music,
-        internal val pkjs: PKJS,
-        internal val companionAppControl: CompanionAppControl,
-        internal val devConnection: DevConnection,
-        internal val screenshot: Screenshot,
-        internal val language: LanguageInstall,
-        internal val health: Health,
+    /** Watch-scoped timeline maintenance. Local timeline records remain shared and authoritative. */
+    interface TimelineControl {
+        suspend fun resetTimeline(): Boolean
+    }
+
+    class Services(
+        val debug: Debug,
+        val appRunState: AppRunState,
+        val firmware: FirmwareUpdater,
+        val messages: Messages,
+        val time: Time,
+        val appMessages: AppMessages,
+        val logs: Logs,
+        val coreDump: CoreDump,
+        val music: Music,
+        val pkjs: PKJS,
+        val companionAppControl: CompanionAppControl,
+        val devConnection: DevConnection,
+        val screenshot: Screenshot,
+        val language: LanguageInstall,
+        val health: Health,
+        val timelineControl: TimelineControl,
     )
 
     internal class PrfServices internal constructor(
@@ -278,6 +285,3 @@ public fun PebbleDevice.color(): WatchColor? = when (this) {
     is BleDiscoveredPebbleDevice -> pebbleScanRecord.watchColor()
     else -> null
 }
-
-internal fun PebbleLeScanRecord.watchColor(): WatchColor? =
-    extendedInfo?.color?.let { WatchColor.fromProtocolNumber(it.toInt()) }

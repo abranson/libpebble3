@@ -18,8 +18,18 @@ internal class ConnectionStatusUpdateMessage(
 internal class PhoneAppLogMessage(
     message: String
 ): StructMappable() {
-    val type: SByte = SByte(m, ServerMessageType.PhoneAppLog.value)
-    val message: SFixedString = SFixedString(m, message.length, message)
+    val type = SByte(m, ServerMessageType.PhoneAppLog.value)
+    val message = SFixedString(m, message.encodeToByteArray().size, message)
+}
+
+class PhoneInfoMessage : StructMappable() {
+    val type = SByte(m, ServerMessageType.PhoneInfo.value)
+    val info = SFixedString(m, INFO.encodeToByteArray().size, INFO)
+
+    companion object {
+        // Kept byte-for-byte compatible with the legacy developer connection.
+        const val INFO = "rocpoold,1.5.0,pebble"
+    }
 }
 
 internal class InstallStatusMessage(
@@ -39,6 +49,6 @@ internal class ProxyAuthenticationMessage(
 internal class ProxyAuthenticationMessageV2(
     token: String
 ): StructMappable() {
-    val type: SByte = SByte(m, ServerMessageType.ProxyAuthenticationV2.value)
-    val token: SLongString = SLongString(m, token)
+    val type = SByte(m, ServerMessageType.ProxyAuthenticationV2.value)
+    val token = SLongString(m, token)
 }
