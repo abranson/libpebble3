@@ -16,6 +16,7 @@ import io.rebble.libpebblecommon.io.rebble.libpebblecommon.notification.LibPebbl
 import io.rebble.libpebblecommon.notification.NotificationDecision
 import io.rebble.libpebblecommon.notification.NotificationImage
 import io.rebble.libpebblecommon.notification.fitGroupTitle
+import io.rebble.libpebblecommon.notification.trimCannedResponses
 import io.rebble.libpebblecommon.notification.processor.NotificationProperties
 import io.rebble.libpebblecommon.packets.blobdb.TimelineAttribute
 import io.rebble.libpebblecommon.packets.blobdb.TimelineIcon
@@ -190,4 +191,3 @@ internal fun NotificationResult.notification(): LibPebbleNotification? = when (t
     is NotificationResult.Extracted -> notification
     NotificationResult.NotProcessed -> null
 }
-
