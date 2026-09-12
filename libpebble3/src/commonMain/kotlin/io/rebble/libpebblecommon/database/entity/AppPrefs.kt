@@ -41,7 +41,7 @@ internal data class AppPrefsEntry(
     override fun value(params: ValueParams): UByteArray? {
         return when (id) {
             KEY_WEATHER_APP -> WeatherPrefsValue.fromString(value)?.asBytes()
-            KEY_SEND_TEXT_APP -> sendTextPrefsBytes(json.decodeFromString<List<Uuid>>(value))
+            SEND_TEXT_APP_CONFIG_KEY -> SendTextPrefsValue.decode(value)?.asBytes()
             else -> null
         }
     }
@@ -62,16 +62,14 @@ internal suspend fun AppPrefsEntryDao.setWeatherSettings(weatherPrefs: WeatherPr
     )
 }
 
-internal suspend fun AppPrefsEntryDao.setChatContacts(contactIds: List<Uuid>) {
-    insertOrReplace(AppPrefsEntry(id = KEY_SEND_TEXT_APP, value = json.encodeToString(contactIds)))
+suspend fun AppPrefsEntryDao.setSendTextSettings(sendTextPrefs: SendTextPrefsValue) {
+    insertOrReplace(
+        AppPrefsEntry(
+            id = SEND_TEXT_APP_CONFIG_KEY,
+            value = sendTextPrefs.encode(),
+        )
+    )
 }
-
-/** Each contact's address shares its id (see [ChatContact]). */
-internal fun sendTextPrefsBytes(contactIds: List<Uuid>): UByteArray =
-    ubyteArrayOf(contactIds.size.toUByte()) + contactIds.flatMap { id ->
-        val uuid = SUUID(StructMapper(), id).toBytes()
-        uuid + uuid + ubyteArrayOf(1u)
-    }
 
 @Serializable
 internal data class WeatherPrefsValue(
@@ -87,6 +85,6 @@ internal data class WeatherPrefsValue(
 internal class WeatherPrefsBlobItem(
     locationUuids: List<Uuid>,
 ) : StructMappable(endianness = Endian.Little) {
-    val numLocations: SUByte = SUByte(m, locationUuids.size.toUByte())
-    val uuids: SUUIDList = SUUIDList(m, locationUuids)
+    val numLocations = SUByte(m, locationUuids.size.toUByte())
+    val uuids = SUUIDList(m, locationUuids)
 }

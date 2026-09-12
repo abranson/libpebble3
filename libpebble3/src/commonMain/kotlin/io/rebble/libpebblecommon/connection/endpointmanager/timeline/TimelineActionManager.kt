@@ -17,6 +17,7 @@ import io.rebble.libpebblecommon.database.entity.TimelineReminder
 import io.rebble.libpebblecommon.di.ConnectionCoroutineScope
 import io.rebble.libpebblecommon.packets.blobdb.TimelineActionType
 import io.rebble.libpebblecommon.packets.blobdb.TimelineAttribute
+import io.rebble.libpebblecommon.messaging.SendTextManager
 import io.rebble.libpebblecommon.packets.blobdb.TimelineIcon
 import io.rebble.libpebblecommon.packets.blobdb.TimelineItem
 import io.rebble.libpebblecommon.plugin.PluginCaller
@@ -54,10 +55,7 @@ internal class TimelineActionManager(
     private val actionOverrides: ActionOverrides,
     private val pinDao: TimelinePinRealDao,
     private val reminderDao: TimelineReminderRealDao,
-    private val pluginRegistry: PluginRegistry,
-    private val pluginClient: PluginClient,
-    private val strings: LibPebbleStringsFlow,
-    private val chatManager: ChatManager,
+    private val sendTextManager: SendTextManager,
 ) {
     companion object {
         private val logger = Logger.withTag(TimelineActionManager::class.simpleName!!)
@@ -166,13 +164,13 @@ internal class TimelineActionManager(
         val itemId = invocation.itemId
         val actionId = invocation.actionId
         val result = try {
-            // Per-item overrides take precedence over the default pin/notification dispatch
-            // so callers can swap in custom behavior without touching the DB-backed model.
-            actionOverrides.actionHandlerOverrides[itemId]?.get(actionId)?.invoke(invocation.attributes)
-                ?: (if (invocation.ancs) {
-                    if (actionId == ChatRepliesEntry.MESSAGES_REPLY_ACTION_ID) chatManager.startMessagesReply(itemId, invocation.attributes) else failedResult()
-                } else chatManager.sendMessagesReply(itemId, invocation.attributes))
-                ?: if (itemId == ChatManager.SEND_SMS_ITEM_ID) chatManager.sendFromWatch(invocation.attributes) else run {
+            if (sendTextManager.handles(itemId)) {
+                sendTextManager.invoke(actionId, invocation.attributes)
+            } else {
+                // Per-item overrides take precedence over the default pin/notification dispatch
+                // so callers can swap in custom behavior without touching the DB-backed model.
+                actionOverrides.actionHandlerOverrides[itemId]?.get(actionId)
+                    ?.invoke(invocation.attributes) ?: run {
                     val pin = pinDao.getEntry(itemId)
                     val reminder = if (pin == null) reminderDao.getEntry(itemId) else null
                     if (pin != null) {
@@ -189,6 +187,7 @@ internal class TimelineActionManager(
                         }
                     }
                 }
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

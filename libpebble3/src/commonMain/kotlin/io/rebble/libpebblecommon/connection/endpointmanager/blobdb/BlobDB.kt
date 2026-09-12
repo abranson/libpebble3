@@ -16,6 +16,7 @@ import io.rebble.libpebblecommon.database.dao.BlobDbRecord
 import io.rebble.libpebblecommon.database.dao.LockerEntryRealDao
 import io.rebble.libpebblecommon.database.dao.NotificationAppRealDao
 import io.rebble.libpebblecommon.database.dao.NotificationRuleDao
+import io.rebble.libpebblecommon.database.dao.SendTextContactRealDao
 import io.rebble.libpebblecommon.database.dao.TimelineNotificationRealDao
 import io.rebble.libpebblecommon.database.dao.TimelinePinRealDao
 import io.rebble.libpebblecommon.database.dao.TimelineReminderRealDao
@@ -27,6 +28,7 @@ import io.rebble.libpebblecommon.database.entity.watchReceivesWatchPrefs
 import io.rebble.libpebblecommon.database.entity.AppPrefsEntryDao
 import io.rebble.libpebblecommon.database.dao.ChatContactRealDao
 import io.rebble.libpebblecommon.database.entity.ChatRepliesEntryDao
+import io.rebble.libpebblecommon.database.entity.SendTextCannedResponsesDao
 import io.rebble.libpebblecommon.database.entity.DbTimelineItem
 import io.rebble.libpebblecommon.database.entity.TimelineNotificationEntity
 import io.rebble.libpebblecommon.database.dao.HealthSettingsEntryRealDao
@@ -81,8 +83,8 @@ internal data class BlobDbDaos(
     private val weatherAppDao: WeatherAppRealDao,
     private val appPrefsEntryDao: AppPrefsEntryDao,
     private val notificationRuleDao: NotificationRuleDao,
-    private val chatContactDao: ChatContactRealDao,
-    private val chatRepliesDao: ChatRepliesEntryDao,
+    private val sendTextContactDao: SendTextContactRealDao,
+    private val sendTextCannedResponsesDao: SendTextCannedResponsesDao,
 ) {
     fun get(): Set<BlobDbDao<BlobDbRecord>> = buildSet {
         add(lockerEntryDao)
@@ -97,9 +99,8 @@ internal data class BlobDbDaos(
         add(watchPrefDao)
         add(weatherAppDao)
         add(appPrefsEntryDao)
-        add(chatContactDao)
-        // After notificationAppRealDao: both use CannedResponses, and the watch's writes go to the first match.
-        add(chatRepliesDao)
+        add(sendTextContactDao)
+        add(sendTextCannedResponsesDao)
         // because typing
     } as Set<BlobDbDao<BlobDbRecord>>
     

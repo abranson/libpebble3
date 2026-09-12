@@ -54,6 +54,8 @@ import io.rebble.libpebblecommon.locker.AppType
 import io.rebble.libpebblecommon.locker.Locker
 import io.rebble.libpebblecommon.locker.LockerWrapper
 import io.rebble.libpebblecommon.metadata.WatchHardwarePlatform
+import io.rebble.libpebblecommon.messaging.SendTextConfiguration
+import io.rebble.libpebblecommon.messaging.SendTextManager
 import io.rebble.libpebblecommon.notification.NotificationApi
 import io.rebble.libpebblecommon.notification.NotificationListenerConnection
 import io.rebble.libpebblecommon.notification.RespectDoNotDisturbMigrator
@@ -121,9 +123,8 @@ public sealed class PebbleConnectionEvent {
 
 public interface LibPebble : Scanning, RequestSync, LockerApi, NotificationApps, CallManagement, Calendar,
     OtherPebbleApps, PKJSToken, Watches, Errors, Contacts, AnalyticsEvents, HealthApi, WatchPrefs,
-    SystemGeolocation, Timeline, Vibrations, Weather, HealthDataApi, Plugins, AppPermissionsApi,
-    PluginFileAccessApi, NotificationReplies, AppDataUsageApi, PluginActionLogApi, Chat {
-    public fun init()
+    SystemGeolocation, Timeline, Vibrations, Weather, HealthDataApi, Plugins, SendTextConfiguration {
+    fun init()
 
     public val config: StateFlow<LibPebbleConfig>
     public fun updateConfig(config: LibPebbleConfig)
@@ -658,24 +659,14 @@ public class LibPebble3 internal constructor(
     private val vibePatternDao: VibePatternDao,
     private val watchPreferences: WatchPrefs,
     private val weatherManager: WeatherManager,
-    private val appPermissions: AppPermissions,
-    private val appDataUsage: AppDataUsage,
-    pluginActionLog: PluginActionLog,
-    pluginClient: PluginClient,
-    pluginFileAccess: PluginFileAccess,
-    private val notificationReplies: NotificationReplies,
-    private val respectDoNotDisturbMigrator: RespectDoNotDisturbMigrator,
-    private val chatManager: ChatManager,
+    private val sendTextManager: SendTextManager,
 ) : LibPebble, Scanning by scanning, RequestSync by webSyncManager, LockerApi by locker,
     NotificationApps by notificationApi, Calendar by phoneCalendarSyncer,
     OtherPebbleApps by otherPebbleApps, PKJSToken by jsTokenUtil, Watches by watchManager,
     Errors by errorTracker, Contacts by contacts, AnalyticsEvents by analytics,
     HealthApi by health, SystemGeolocation by systemGeolocation, Timeline by timeline,
     Vibrations by notificationApi, WatchPrefs by watchPreferences, Weather by weatherManager,
-    HealthDataApi by health, Plugins by pluginClient,
-    AppPermissionsApi by appPermissions, PluginFileAccessApi by pluginFileAccess,
-    NotificationReplies by notificationReplies, AppDataUsageApi by appDataUsage,
-    PluginActionLogApi by pluginActionLog, Chat by chatManager {
+    HealthDataApi by health, Plugins by pluginRegistry, SendTextConfiguration by sendTextManager {
     private val logger = Logger.withTag("LibPebble3")
     private val initialized = AtomicBoolean(false)
 

@@ -23,6 +23,8 @@ import io.rebble.libpebblecommon.contacts.SystemContacts
 import io.rebble.libpebblecommon.chat.ChatPlatform
 import io.rebble.libpebblecommon.chat.IosChatPlatform
 import io.rebble.libpebblecommon.chat.chatSupported
+import io.rebble.libpebblecommon.messaging.SystemMessaging
+import io.rebble.libpebblecommon.messaging.UnavailableSystemMessaging
 import io.rebble.libpebblecommon.io.rebble.libpebblecommon.calls.IosLegacyPhoneReceiver
 import io.rebble.libpebblecommon.io.rebble.libpebblecommon.calls.IosSystemCallLog
 import io.rebble.libpebblecommon.io.rebble.libpebblecommon.contacts.IosSystemContacts
@@ -76,7 +78,7 @@ internal actual val platformModule: Module = module {
     singleOf(::IosSystemGeolocation) bind SystemGeolocation::class
     singleOf(::OtherPebbleIosApps) bind OtherPebbleApps::class
     singleOf(::IosSystemContacts) bind SystemContacts::class
-    singleOf(::IosChatPlatform) bind ChatPlatform::class
+    singleOf(::UnavailableSystemMessaging) bind SystemMessaging::class
     singleOf(::IosLegacyPhoneReceiver) bind LegacyPhoneReceiver::class
     singleOf(::PhoneBatteryMonitor)
     singleOf(::PhoneSoundPlayer)
