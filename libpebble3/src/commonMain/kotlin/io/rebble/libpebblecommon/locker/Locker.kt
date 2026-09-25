@@ -94,7 +94,7 @@ import kotlinx.serialization.json.Json
 internal class WebSyncManagerProvider(val webSyncManager: () -> WebSyncManager)
 
 internal class LockerAccountSessionChangedException :
-    CancellationException("account changed during locker operation")
+    CancellationException("account or locker changed during locker operation")
 
 internal class Locker internal constructor(
     private val watchManager: WatchManager,
@@ -403,7 +403,7 @@ internal class Locker internal constructor(
         session: LockerRemoteAccountSession,
     ) {
         logger.d("update: ${locker.locker.applications.size}")
-        val applied = accountMutations.commitIfCurrent(
+        val applied = accountMutations.commitSnapshotIfCurrent(
             session = session,
             isWebSessionCurrent = webServices::isCurrentAccountSession,
         ) {
