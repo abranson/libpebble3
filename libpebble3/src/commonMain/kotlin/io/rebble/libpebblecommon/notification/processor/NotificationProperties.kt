@@ -3,17 +3,18 @@ package io.rebble.libpebblecommon.notification.processor
 import io.rebble.libpebblecommon.packets.blobdb.TimelineIcon
 import io.rebble.libpebblecommon.timeline.TimelineColor
 
-enum class NotificationProperties(
+internal enum class NotificationProperties(
     val pkgName: String,
     val color: TimelineColor? = null,
     val icon: TimelineIcon? = null,
     val addShowsUserInterfaceActions: Boolean = false,
     val showLocalOnlyNotifications: Boolean = false,
     val allowDuplicates: Boolean = false,
+    val conversationTitleHasMessageCount: Boolean = false,
 ) {
     Gmail(pkgName = "com.google.android.gm", color = TimelineColor.Red, icon = TimelineIcon.NotificationGmail),
     GoogleQuickSearchBox(pkgName = "com.google.android.googlequicksearchbox", color = TimelineColor.BlueMoon, icon = null),
-    Whatsapp(pkgName = "com.whatsapp", color = TimelineColor.IslamicGreen, icon = TimelineIcon.NotificationWhatsapp),
+    Whatsapp(pkgName = "com.whatsapp", color = TimelineColor.IslamicGreen, icon = TimelineIcon.NotificationWhatsapp, conversationTitleHasMessageCount = true),
     GoogleTalk(pkgName = "com.google.android.talk", color = TimelineColor.JaegerGreen, icon = null),
     AndroidVending(pkgName = "com.android.vending", color = TimelineColor.JaegerGreen, icon = null),
     FacebookMessenger(pkgName = "com.facebook.orca", color = TimelineColor.BlueMoon, icon = TimelineIcon.NotificationFacebookMessenger),
@@ -80,6 +81,7 @@ enum class NotificationProperties(
     GooglePhoneDialer(pkgName = "com.google.android.dialer", color = TimelineColor.BlueMoon, icon = TimelineIcon.IncomingPhoneCall),
     Ring(pkgName = "com.ringapp"),
     Zwift(pkgName = "com.zwift.zwiftgame", addShowsUserInterfaceActions = true),
+    Shortwave(pkgName = "com.shortwave.android", addShowsUserInterfaceActions = true),
     ;
 
     companion object {

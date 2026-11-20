@@ -115,6 +115,10 @@ public class DevConnectionServer internal constructor(
                                             logger.d { "Received InstallBundle message with payload size ${payload.size}" }
                                             send(InstallStatusMessage(installPBW(payload)))
                                         }
+                                        ClientMessageType.InstallFirmware -> {
+                                            logger.d { "Received InstallFirmware message with payload size ${payload.size}" }
+                                            installFirmware(identifier, payload, { send(PhoneAppLogMessage(it)) }, { send(InstallStatusMessage(it)) })
+                                        }
                                         ClientMessageType.PhoneInfo -> {
                                             send(PhoneInfoMessage())
                                         }

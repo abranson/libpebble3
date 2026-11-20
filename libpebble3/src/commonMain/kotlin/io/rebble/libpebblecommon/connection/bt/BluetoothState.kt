@@ -45,17 +45,7 @@ internal class RealBluetoothStateProvider(
 
     override fun init() {
         libPebbleCoroutineScope.launch {
-            bluetoothAvailabilityFlow(appContext).collect { available ->
-                _scanningAvailable.value = available
-                if (nativeFlow == null) {
-                    _state.value = if (available) BluetoothState.Enabled else BluetoothState.Disabled
-                }
-            }
-        }
-        if (nativeFlow != null) {
-            libPebbleCoroutineScope.launch {
-                nativeFlow.collect { _state.value = it }
-            }
+            nativeBluetoothStateFlow(appContext).collect { _state.value = it }
         }
     }
 }
