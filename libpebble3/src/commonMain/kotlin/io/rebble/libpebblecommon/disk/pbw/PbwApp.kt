@@ -94,7 +94,10 @@ fun PbwApp.toLockerEntry(
         // A config page makes an app configurable, even without the legacy "configurable" capability.
         configurable = info.configPage != null || info.capabilities.any { it == "configurable" },
         pbwVersionCode = info.versionCode.toString(),
-        sideloaded = true,
+        // A package carrying verified store metadata was downloaded from the
+        // store, even though it enters the locker through the sideload import
+        // path. Keep it eligible for store-only capabilities such as web sign-in.
+        sideloaded = storeMetadata == null,
         sideloadeTimestamp = now.asMillisecond(),
         platforms = platforms,
         appstoreData = null,
