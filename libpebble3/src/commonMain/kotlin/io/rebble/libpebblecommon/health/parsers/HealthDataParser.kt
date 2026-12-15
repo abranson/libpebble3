@@ -24,7 +24,7 @@ private val logger = Logger.withTag("HealthDataParser")
  * @param itemSize Size of each data item in bytes
  * @return List of parsed health data entities ready for database insertion
  */
-fun parseStepsData(payload: ByteArray, itemSize: UShort): List<HealthDataEntity> {
+internal fun parseStepsData(payload: ByteArray, itemSize: UShort): List<HealthDataEntity> {
     if (payload.isEmpty() || itemSize.toInt() < 9) {
         logger.w { "Cannot parse steps data: empty payload or incomplete item header" }
         return emptyList()

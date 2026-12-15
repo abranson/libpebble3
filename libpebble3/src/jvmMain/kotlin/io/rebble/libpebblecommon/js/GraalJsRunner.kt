@@ -32,7 +32,7 @@ import kotlin.uuid.Uuid
  * thread, one host function (`__nativeDispatch`) bridging into per-object Kotlin interfaces,
  * pure-JS proxy objects, and shared standard-library scripts loaded before the app's own JS.
  */
-class GraalJsRunner(
+internal class GraalJsRunner(
     private val appContext: AppContext,
     private val jsTokenUtil: JsTokenUtil,
     device: CompanionAppDevice,

@@ -9,7 +9,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /** Authenticated Rebble account details obtained from the boot-config identity endpoint. */
-data class RebbleAccountIdentity(
+public data class RebbleAccountIdentity(
     val name: String,
     val email: String?,
 )
@@ -18,12 +18,12 @@ data class RebbleAccountIdentity(
  * Fetches the identity for the current OAuth credential without retaining it across account
  * changes. A missing or unusable identity is represented by null.
  */
-class RebbleAccountIdentityProvider private constructor(
+public class RebbleAccountIdentityProvider private constructor(
     private val token: () -> String?,
     private val bootConfig: RebbleBootConfigProvider,
     private val fetchOverride: (suspend (String, String) -> IdentityResponse)?,
 ) {
-    constructor(
+    public constructor(
         token: () -> String?,
         bootConfig: RebbleBootConfigProvider,
     ) : this(token, bootConfig, null)
@@ -32,7 +32,7 @@ class RebbleAccountIdentityProvider private constructor(
     private val httpClient = newRebbleHttpClient()
     private val json = Json { ignoreUnknownKeys = true }
 
-    suspend fun get(): RebbleAccountIdentity? {
+    public suspend fun get(): RebbleAccountIdentity? {
         val accessToken = currentToken() ?: return null
         val identityUrl = bootConfig.get()?.config?.links?.authenticationMe ?: return null
         if (currentToken() != accessToken) return null
@@ -66,7 +66,7 @@ class RebbleAccountIdentityProvider private constructor(
         return IdentityResponse(response.status.value, response.bodyAsText())
     }
 
-    companion object {
+    public companion object {
         internal fun forTest(
             token: () -> String?,
             bootConfig: RebbleBootConfigProvider,

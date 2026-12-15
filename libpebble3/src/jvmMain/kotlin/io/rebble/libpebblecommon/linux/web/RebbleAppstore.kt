@@ -28,18 +28,18 @@ import kotlin.uuid.Uuid
 /**
  * Resolve a Rebble appstore ID to the latest release's PBW and download it.
  */
-object RebbleAppstore {
+public object RebbleAppstore {
     private val logger = Logger.withTag("RebbleAppstore")
     private val httpClient by lazy(::newRebbleHttpClient)
     private val json = Json { ignoreUnknownKeys = true }
 
     /** A downloaded pbw plus the app's UUID (needed to add it to the Rebble locker). */
-    data class DownloadedApp(val path: Path, val uuid: String?, val storeMetadata: StorePbwMetadata)
+    public data class DownloadedApp(val path: Path, val uuid: String?, val storeMetadata: StorePbwMetadata)
 
-    suspend fun downloadPbw(storeId: String): DownloadedApp? =
+    public suspend fun downloadPbw(storeId: String): DownloadedApp? =
         downloadPbw(storeId, File(JvmPaths.cacheSubdir("appstore").toFile(), "$storeId.pbw"))
 
-    suspend fun downloadPbw(storeId: String, destination: File): DownloadedApp? {
+    public suspend fun downloadPbw(storeId: String, destination: File): DownloadedApp? {
         val record = lookupApp(storeId) ?: return null
         val pbwUrl = record.latestRelease?.pbwFile ?: run {
             logger.w { "no pbw for store id $storeId" }
@@ -72,7 +72,7 @@ object RebbleAppstore {
         }
 
     /** Read-only search: never adds the app to a remote account or downloads a replacement PBW. */
-    suspend fun findStoreMetadata(uuid: Uuid): StorePbwMetadata? =
+    public suspend fun findStoreMetadata(uuid: Uuid): StorePbwMetadata? =
         try {
             val storeId = findListingId(uuid)?.appId
             storeId?.let { lookupApp(it)?.storeMetadata(it) }?.takeIf { it.uuid == uuid }
@@ -82,7 +82,7 @@ object RebbleAppstore {
             null
         }
 
-    suspend fun findListingId(uuid: Uuid): AppstoreListingId? {
+    public suspend fun findListingId(uuid: Uuid): AppstoreListingId? {
         val response = httpClient.post(SEARCH_URL) {
             header("X-Algolia-Application-Id", "7683OW76EQ")
             // Public search-only key for the Rebble app-store index.
@@ -99,7 +99,7 @@ object RebbleAppstore {
             ?.let(AppstoreListingId::parse)?.takeUnless { it.core }
     }
 
-    fun decodeMetadata(body: String, storeId: String): StorePbwMetadata? =
+    public fun decodeMetadata(body: String, storeId: String): StorePbwMetadata? =
         json.decodeFromString<AppsResponse>(body).data.firstOrNull()?.storeMetadata(storeId)
 
     /**
@@ -108,7 +108,7 @@ object RebbleAppstore {
      * member, so Pebble.getTimelineToken() otherwise falls back to sandbox.
      * Best-effort: needs a signed-in token; returns false and logs if it can't.
      */
-    suspend fun addToLocker(uuid: String, token: String?): Boolean {
+    public suspend fun addToLocker(uuid: String, token: String?): Boolean {
         if (token.isNullOrEmpty()) return false
         return try {
             val response = httpClient.put("$API_URL/locker/$uuid") { bearerAuth(token) }

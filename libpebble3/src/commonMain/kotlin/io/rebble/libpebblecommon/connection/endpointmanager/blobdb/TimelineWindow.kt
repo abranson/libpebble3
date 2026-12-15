@@ -5,22 +5,22 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlin.math.abs
 
 /** The subset of timeline records which should currently be present on a watch. */
-data class TimelineWindow(
+public data class TimelineWindow(
     val pastDays: Int = DEFAULT_PAST_DAYS,
     val notificationFadeSeconds: Int = DEFAULT_NOTIFICATION_FADE_SECONDS,
     val futureDays: Int = DEFAULT_FUTURE_DAYS,
 ) {
-    companion object {
-        const val DEFAULT_PAST_DAYS = -2
-        const val DEFAULT_NOTIFICATION_FADE_SECONDS = -60 * 60
-        const val DEFAULT_FUTURE_DAYS = 7
-        const val MAX_DAYS = 365
-        const val MAX_NOTIFICATION_FADE_SECONDS = 30 * 24 * 60 * 60
+    public companion object {
+        public const val DEFAULT_PAST_DAYS: Int = -2
+        public const val DEFAULT_NOTIFICATION_FADE_SECONDS: Int = -60 * 60
+        public const val DEFAULT_FUTURE_DAYS: Int = 7
+        public const val MAX_DAYS: Int = 365
+        public const val MAX_NOTIFICATION_FADE_SECONDS: Int = 30 * 24 * 60 * 60
     }
 }
 
 /** Returns a canonical window, or null when the requested range is unsafe. */
-fun normalizedTimelineWindow(
+public fun normalizedTimelineWindow(
     pastDays: Int,
     notificationFadeSeconds: Int,
     futureDays: Int,
@@ -36,15 +36,15 @@ fun normalizedTimelineWindow(
     return TimelineWindow(pastDays, normalizedFade, futureDays)
 }
 
-interface TimelineWindowProvider {
+public interface TimelineWindowProvider {
     /** Union window used to bound data produced independently of a watch. */
-    val sourceWindow: StateFlow<TimelineWindow>
+    public val sourceWindow: StateFlow<TimelineWindow>
 
     /** The window currently configured for this specific watch transport. */
-    fun windowFor(transport: String): StateFlow<TimelineWindow>
+    public fun windowFor(transport: String): StateFlow<TimelineWindow>
 }
 
-class DefaultTimelineWindowProvider : TimelineWindowProvider {
+internal class DefaultTimelineWindowProvider : TimelineWindowProvider {
     private val defaultWindow = TimelineWindow()
 
     override val sourceWindow: StateFlow<TimelineWindow> = MutableStateFlow(defaultWindow)

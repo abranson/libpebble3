@@ -13,9 +13,9 @@ import java.io.InputStream
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
-const val MAX_PBW_INSTALL_BYTES = 32L * 1024L * 1024L
+public const val MAX_PBW_INSTALL_BYTES: Long = 32L * 1024L * 1024L
 
-fun stagePbw(input: InputStream, destination: File) {
+public fun stagePbw(input: InputStream, destination: File) {
     val temporary = File.createTempFile("pbw-", ".part", destination.absoluteFile.parentFile)
     try {
         temporary.outputStream().use { output ->
@@ -36,7 +36,7 @@ fun stagePbw(input: InputStream, destination: File) {
     }
 }
 
-suspend fun HttpClient.downloadPbwFile(url: String, destination: File) {
+public suspend fun HttpClient.downloadPbwFile(url: String, destination: File) {
     prepareGet(url) {
         timeout {
             requestTimeoutMillis = 120_000L

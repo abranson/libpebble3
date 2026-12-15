@@ -1,6 +1,6 @@
 package io.rebble.libpebblecommon.di
 
-import androidx.compose.ui.graphics.ImageBitmap
+import io.rebble.libpebblecommon.image.PebbleBitmap
 import io.rebble.libpebblecommon.calendar.CalendarEvent
 import io.rebble.libpebblecommon.calendar.NewCalendarEvent
 import io.rebble.libpebblecommon.calendar.PlatformCalendarActionHandler
@@ -109,7 +109,7 @@ internal class JvmSystemContacts : SystemContacts {
     override fun registerForContactsChanges(): Flow<Unit> = emptyFlow()
     override suspend fun getContacts(): List<SystemContact> = emptyList()
     override fun hasPermission(): Boolean = false
-    override suspend fun getContactImage(lookupKey: String): ImageBitmap? = null
+    override suspend fun getContactImage(lookupKey: String): PebbleBitmap? = null
 }
 
 internal class JvmNotificationListenerConnection : NotificationListenerConnection {

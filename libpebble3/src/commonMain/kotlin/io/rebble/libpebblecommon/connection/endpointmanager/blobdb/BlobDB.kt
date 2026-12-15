@@ -1,5 +1,6 @@
 package io.rebble.libpebblecommon.connection.endpointmanager.blobdb
 
+import io.rebble.libpebblecommon.messaging.usesSendTextRoutes
 import co.touchlab.kermit.Logger
 import com.russhwolf.settings.ExperimentalSettingsApi
 import com.russhwolf.settings.Settings
@@ -27,6 +28,7 @@ import io.rebble.libpebblecommon.database.dao.WeatherAppRealDao
 import io.rebble.libpebblecommon.database.entity.watchReceivesWatchPrefs
 import io.rebble.libpebblecommon.database.entity.AppPrefsEntryDao
 import io.rebble.libpebblecommon.database.dao.ChatContactRealDao
+import io.rebble.libpebblecommon.database.entity.ChatRepliesEntry
 import io.rebble.libpebblecommon.database.entity.ChatRepliesEntryDao
 import io.rebble.libpebblecommon.database.entity.SendTextCannedResponsesDao
 import io.rebble.libpebblecommon.database.entity.DbTimelineItem
@@ -84,6 +86,8 @@ internal data class BlobDbDaos(
     private val weatherAppDao: WeatherAppRealDao,
     private val appPrefsEntryDao: AppPrefsEntryDao,
     private val notificationRuleDao: NotificationRuleDao,
+    private val chatContactDao: ChatContactRealDao,
+    private val chatRepliesDao: ChatRepliesEntryDao,
     private val sendTextContactDao: SendTextContactRealDao,
     private val sendTextCannedResponsesDao: SendTextCannedResponsesDao,
 ) {
@@ -100,8 +104,14 @@ internal data class BlobDbDaos(
         add(watchPrefDao)
         add(weatherAppDao)
         add(appPrefsEntryDao)
-        add(sendTextContactDao)
-        add(sendTextCannedResponsesDao)
+        if (usesSendTextRoutes) {
+            add(sendTextContactDao)
+            add(sendTextCannedResponsesDao)
+        } else {
+            add(chatContactDao)
+            // After notificationAppRealDao: both use CannedResponses, and the watch's writes go to the first match.
+            add(chatRepliesDao)
+        }
         // because typing
     } as Set<BlobDbDao<BlobDbRecord>>
     
@@ -110,6 +120,14 @@ internal data class BlobDbDaos(
 
     fun getVibePatternDao(): VibePatternDao = vibePatternDao
     fun getNotificationRuleDao(): io.rebble.libpebblecommon.database.dao.NotificationRuleDao = notificationRuleDao
+    fun getChatRepliesDao(): ChatRepliesEntryDao = chatRepliesDao
+
+    fun repliesOnWatch(transport: String) = if (usesSendTextRoutes) {
+        sendTextCannedResponsesDao.existsOnWatch(transport, ChatRepliesEntry.KEY)
+    } else {
+        chatRepliesDao.existsOnWatch(transport, ChatRepliesEntry.KEY)
+    }
+
 
     suspend fun reconcileTimelineDatabaseAfterClear(
         database: BlobDatabase,
@@ -145,6 +163,7 @@ internal class BlobDB(
     private val notificationConfigFlow: NotificationConfigFlow,
     private val settings: Settings,
     private val libPebbleConfigFlow: LibPebbleConfigFlow,
+    private val strings: LibPebbleStringsFlow,
     private val timelineWindowProvider: TimelineWindowProvider,
 ) : ConnectedPebble.TimelineControl {
     protected val watchIdentifier: String = identifier.asString

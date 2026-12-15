@@ -110,7 +110,7 @@ class LockerAppRemovalJvmTest {
     @Test
     fun normalRemoteAppStillDeletesWithoutMembershipLookup() = runTest {
         withFixture {
-            database.lockerEntryDao().insertOrReplace(app.copy(sideloaded = false))
+            database.lockerEntryDao().insertOrReplaceAndOrder(app.copy(sideloaded = false), syncLimit = Int.MAX_VALUE)
             assertTrue(removal.removeApp(app.id))
             assertEquals(listOf("remove", "cache"), events)
             assertNull(database.lockerEntryDao().getEntry(app.id))
@@ -120,7 +120,7 @@ class LockerAppRemovalJvmTest {
     @Test
     fun unassociatedSideloadRetainsLocalRemovalBehaviour() = runTest {
         withFixture {
-            database.lockerEntryDao().insertOrReplace(app.copy(appstoreData = null))
+            database.lockerEntryDao().insertOrReplaceAndOrder(app.copy(appstoreData = null), syncLimit = Int.MAX_VALUE)
             assertTrue(removal.removeApp(app.id))
             assertEquals(listOf("cache", "sync"), events)
             assertNull(database.lockerEntryDao().getEntry(app.id))
@@ -147,7 +147,7 @@ class LockerAppRemovalJvmTest {
 
             for (snapshot in listOf(before, checkNotNull(during))) {
                 val applied = coordinator.commitSnapshotIfCurrent(snapshot, web::isCurrentAccountSession) {
-                    database.lockerEntryDao().insertOrReplace(app.copy(sideloaded = false))
+                    database.lockerEntryDao().insertOrReplaceAndOrder(app.copy(sideloaded = false), syncLimit = Int.MAX_VALUE)
                     true
                 }
                 assertFalse(applied, "a stale sync must not resurrect a removed app")
@@ -166,7 +166,7 @@ class LockerAppRemovalJvmTest {
             .build()
         try {
             val fixture = Fixture(database)
-            database.lockerEntryDao().insertOrReplace(fixture.app)
+            database.lockerEntryDao().insertOrReplaceAndOrder(fixture.app, syncLimit = Int.MAX_VALUE)
             fixture.block()
         } finally {
             database.close()

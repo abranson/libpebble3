@@ -521,6 +521,7 @@ internal class FixedClock(var ms: Long) : Clock {
 internal val testScope = LibPebbleCoroutineScope(EmptyCoroutineContext)
 
 internal object NoWatches : Watches {
+    override val currentWatches get() = watches.value
     override val watches = MutableStateFlow(emptyList<PebbleDevice>())
     override val connectionEvents = emptyFlow<PebbleConnectionEvent>()
     override fun watchesDebugState() = ""

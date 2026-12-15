@@ -362,6 +362,7 @@ internal fun initKoin(
     transcriptionProvider: TranscriptionProvider,
     injectedPKJSHttpInterceptors: InjectedPKJSHttpInterceptors,
     pluginOAuthApi: PluginOAuthApi? = null,
+    strings: StateFlow<LibPebbleStrings>,
     /**
      * Bindings that replace [platformModule]'s defaults. [platformModule] is an `expect`/`actual`,
      * so only this module can ever supply one — a downstream consumer (a distro's daemon, say)
@@ -417,6 +418,9 @@ internal fun initKoin(
                 single { get<Database>().watchPrefDao() }
                 single { get<Database>().weatherAppDao() }
                 single { get<Database>().appPrefsDao() }
+                single { get<Database>().chatContactDao() }
+                single { get<Database>().chatRepliesDao() }
+                singleOf(::ChatManager)
                 single { get<Database>().sendTextContactDao() }
                 single { get<Database>().sendTextCannedResponsesDao() }
                 singleOf(::LegacyBtClassicMigrator)
@@ -443,6 +447,7 @@ internal fun initKoin(
                         get(),
                         get(),
                         get(), // lockerPluginLoader
+                        get(),
                         get(),
                         get(),
                         get(),
@@ -514,6 +519,7 @@ internal fun initKoin(
                         libPebbleCoroutineScope = get(),
                         timelineReminderDao = get(),
                         watchConfig = get(),
+                        strings = get(),
                         timelineWindowProvider = get(),
                         vibePatternDao = get(),
                     )

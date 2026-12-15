@@ -14,7 +14,7 @@ import kotlin.uuid.Uuid
 
 private val logger = Logger.withTag("GattServer.jvm")
 
-actual fun openGattServer(
+internal actual fun openGattServer(
     appContext: AppContext,
     bleConfigFlow: BleConfigFlow,
     libPebbleCoroutineScope: LibPebbleCoroutineScope
@@ -37,7 +37,7 @@ actual fun openGattServer(
     }
 }
 
-actual class GattServer internal constructor(private val server: BluezGattServer) {
+internal actual class GattServer internal constructor(private val server: BluezGattServer) {
     actual suspend fun addServices() {
         server.register()
     }
@@ -73,6 +73,9 @@ actual class GattServer internal constructor(private val server: BluezGattServer
     }
 
     actual fun wasRestoredWithSubscribedCentral(): Boolean = false
+
+    actual fun hasOtherSubscribedDevice(identifier: PebbleBleIdentifier): Boolean =
+        server.hasOtherSubscribedDevice(identifier)
 
     actual fun initServer() {
     }

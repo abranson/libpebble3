@@ -3,7 +3,7 @@ package io.rebble.libpebblecommon.plugin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
-actual open class PhoneSoundPlayer {
+internal actual open class PhoneSoundPlayer {
     actual open val isRinging: Flow<Boolean> = flowOf(false)
 
     actual open fun startRinging() {

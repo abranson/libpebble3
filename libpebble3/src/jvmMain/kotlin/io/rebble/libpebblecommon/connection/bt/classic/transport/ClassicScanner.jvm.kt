@@ -75,7 +75,7 @@ internal fun BluezClassicDeviceState.isClassicPebble(): Boolean =
  * adapter selected by [BluezManager], so a physical and virtual controller cannot cross-feed
  * scan results.
  */
-class JvmClassicScanner : ClassicScanner {
+internal class JvmClassicScanner : ClassicScanner {
     private val logger = Logger.withTag("JvmClassicScanner")
 
     override fun scan(): Flow<PebbleScanResult> = callbackFlow {

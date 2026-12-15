@@ -40,7 +40,7 @@ class NotificationImagesMigrationTest {
             override fun open(fileName: String) = driver.open(path)
         }
         val database = getDatabaseBuilder(AppContext())
-            .addMigrations(MIGRATION_53_54, MIGRATION_54_55)
+            .addMigrations(MIGRATION_53_54, MIGRATION_55_56, MIGRATION_57_58)
             .setDriver(testDriver).setQueryCoroutineContext(Dispatchers.IO).build()
         try {
             assertEquals("preserved", database.appPrefsDao().getEntry("migration-sentinel")?.value)

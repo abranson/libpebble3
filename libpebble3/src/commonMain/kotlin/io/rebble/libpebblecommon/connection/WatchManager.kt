@@ -177,6 +177,7 @@ internal class WatchManager(
     private val allWatches = MutableStateFlow<Map<PebbleIdentifier, Watch>>(emptyMap())
     private val _watches = MutableStateFlow<List<PebbleDevice>?>(null)
     override val watches: Flow<List<PebbleDevice>> = _watches.filterNotNull()
+    override val currentWatches: List<PebbleDevice> get() = _watches.value.orEmpty()
     private val _connectionEvents = MutableSharedFlow<PebbleConnectionEvent>(extraBufferCapacity = 5)
     override val connectionEvents: Flow<PebbleConnectionEvent> = _connectionEvents.asSharedFlow()
     /**
@@ -387,6 +388,7 @@ internal class WatchManager(
         if (settings.getBoolean(SEEDED_BONDED_KEY, false)) return
         libPebbleCoroutineScope.launch {
             val shouldWaitForBluetooth = seedBondedMutex.withLock {
+                watches.first()
                 // Re-check inside the lock — another caller may have finished while we waited.
                 if (settings.getBoolean(SEEDED_BONDED_KEY, false)) return@withLock false
                 // Only seed if there are no known watches yet — approximates "fresh install".

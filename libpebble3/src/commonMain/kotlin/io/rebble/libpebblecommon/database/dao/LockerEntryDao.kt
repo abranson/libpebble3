@@ -139,6 +139,14 @@ internal interface LockerEntryRealDao : LockerEntryDao {
         updateSync(syncLimit)
     }
 
+    /** Inserts [entry] at [nextId]'s position, moving that app and the ones after it down one. */
+    @Transaction
+    suspend fun insertBefore(entry: LockerEntry, nextId: Uuid, syncLimit: Int) {
+        val orderIndex = getEntry(nextId)?.orderIndex ?: entry.orderIndex
+        incrementOrderIndexes(orderIndex, Int.MAX_VALUE, entry.type)
+        insertOrReplaceAndOrder(entry.copy(orderIndex = orderIndex), syncLimit)
+    }
+
     /**
      * Apply one remote-locker snapshot as a single database commit.  The locker rows and any
      * timeline children owned by removed applications must never describe different snapshots,

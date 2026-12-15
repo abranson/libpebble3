@@ -13,9 +13,9 @@ import io.rebble.libpebblecommon.di.ConnectionCoroutineScope
 // what a native-image application compiles to. bluez-dbus is pure JVM (no JNI),
 // so it works in the image without JNA reachability metadata.
 
-actual fun libpebbleBleScanner(bleConfigFlow: io.rebble.libpebblecommon.BleConfigFlow): BleScanner = BluezBleScanner()
+internal actual fun libpebbleBleScanner(bleConfigFlow: io.rebble.libpebblecommon.BleConfigFlow): BleScanner = BluezBleScanner()
 
-actual fun libpebbleGattConnector(
+internal actual fun libpebbleGattConnector(
     identifier: PebbleBleIdentifier,
     platformIdentifier: PlatformIdentifier,
     scope: ConnectionCoroutineScope,

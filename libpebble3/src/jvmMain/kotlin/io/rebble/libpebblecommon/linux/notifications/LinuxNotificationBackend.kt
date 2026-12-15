@@ -11,14 +11,14 @@ import org.freedesktop.dbus.types.UInt32
 import kotlin.time.Instant
 
 /** A narrow action which a native-Linux notification backend may execute. */
-sealed interface LinuxNotificationCommand {
-    data object Dismiss : LinuxNotificationCommand
-    data object Open : LinuxNotificationCommand
-    data class Reply(val text: String) : LinuxNotificationCommand
+public sealed interface LinuxNotificationCommand {
+    public data object Dismiss : LinuxNotificationCommand
+    public data object Open : LinuxNotificationCommand
+    public data class Reply(val text: String) : LinuxNotificationCommand
 }
 
 /** Desktop-independent notification data consumed by the native-Linux pipeline. */
-data class LinuxNotification(
+public data class LinuxNotification(
     val id: String,
     val replacesId: String? = null,
     val timestamp: Instant? = null,
@@ -28,14 +28,14 @@ data class LinuxNotification(
     val image: LinuxNotificationImage? = null,
 )
 
-sealed interface LinuxNotificationEvent {
-    data class Posted(val notification: LinuxNotification) : LinuxNotificationEvent
-    data class Closed(val id: String, val reason: UInt = 0u) : LinuxNotificationEvent
-    data class SourcesChanged(
+public sealed interface LinuxNotificationEvent {
+    public data class Posted(val notification: LinuxNotification) : LinuxNotificationEvent
+    public data class Closed(val id: String, val reason: UInt = 0u) : LinuxNotificationEvent
+    public data class SourcesChanged(
         val packageNames: Set<String>,
         val applied: CompletableDeferred<Unit>,
     ) : LinuxNotificationEvent
-    data object Reset : LinuxNotificationEvent
+    public data object Reset : LinuxNotificationEvent
 }
 
 /**
@@ -45,14 +45,14 @@ sealed interface LinuxNotificationEvent {
  * this binding with a native provider while keeping libpebble3's notification
  * processing, database, appearance, replacement, and watch-action logic.
  */
-interface LinuxNotificationBackend {
-    fun events(): Flow<LinuxNotificationEvent>
+public interface LinuxNotificationBackend {
+    public fun events(): Flow<LinuxNotificationEvent>
 
-    suspend fun execute(id: String, command: LinuxNotificationCommand): Boolean
+    public suspend fun execute(id: String, command: LinuxNotificationCommand): Boolean
 }
 
 /** Direct unprivileged freedesktop implementation used by generic Linux. */
-class FreedesktopNotificationBackend(
+internal class FreedesktopNotificationBackend(
     private val hintMapper: NotificationHintMapper,
 ) : LinuxNotificationBackend {
     private val logger = Logger.withTag("FreedesktopNotificationBackend")

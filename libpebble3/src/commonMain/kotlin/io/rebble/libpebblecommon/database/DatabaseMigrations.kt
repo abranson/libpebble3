@@ -11,8 +11,16 @@ internal val MIGRATION_53_54 = object : Migration(53, 54) {
     }
 }
 
-// Linux databases can already have the Send Text tables and oxygen columns.
-internal val MIGRATION_54_55 = object : Migration(54, 55) {
+// Sailfish v55 shipped Send Text and oxygen before the upstream calendar icon column.
+internal val MIGRATION_55_56 = object : Migration(55, 56) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.addColumnIfMissing("CalendarEntity", "iconCode", "TEXT DEFAULT null")
+        connection.execSQL("ALTER TABLE LockerEntryEntity ADD COLUMN hiddenInLauncher INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
+// Older Linux databases can already have the Send Text tables and oxygen columns.
+internal val MIGRATION_57_58 = object : Migration(57, 58) {
     override fun migrate(connection: SQLiteConnection) {
         connection.addColumnIfMissing("health_data", "spo2Percent", "INTEGER NOT NULL DEFAULT 0")
         connection.addColumnIfMissing("health_data", "spo2Quality", "INTEGER NOT NULL DEFAULT 0")

@@ -72,8 +72,8 @@ internal fun mergeBondedWatchCandidates(
     }
     .sortedBy(BondedWatchCandidate::identity)
 
-sealed class BondedWatchImportOutcome {
-    data class Completed(
+public sealed class BondedWatchImportOutcome {
+    public data class Completed(
         val imported: Int,
         val existing: Int,
         val aliases: Int,
@@ -84,9 +84,9 @@ sealed class BondedWatchImportOutcome {
         }
     }
 
-    data object Unavailable : BondedWatchImportOutcome()
-    data object Cancelled : BondedWatchImportOutcome()
-    data object PersistenceFailed : BondedWatchImportOutcome()
+    public data object Unavailable : BondedWatchImportOutcome()
+    public data object Cancelled : BondedWatchImportOutcome()
+    public data object PersistenceFailed : BondedWatchImportOutcome()
 }
 
-const val UNKNOWN_WATCH_SERIAL_OR_VERSION = "unknown"
+public const val UNKNOWN_WATCH_SERIAL_OR_VERSION: String = "unknown"

@@ -18,7 +18,7 @@ internal class WeatherManager(
     private val libPebbleCoroutineScope: LibPebbleCoroutineScope,
     private val appPrefsEntryDao: AppPrefsEntryDao,
 ): Weather {
-    override val currentWeather = weatherAppEntryDao.getAllFlow()
+    override val currentWeather: Flow<List<WeatherAppEntry>> = weatherAppEntryDao.getAllFlow()
     private val updateGeneration = atomic(0L)
     private val updateMutex = Mutex()
 

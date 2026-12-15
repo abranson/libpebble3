@@ -17,7 +17,7 @@ import org.freedesktop.dbus.types.UInt32
 import org.freedesktop.dbus.types.Variant
 import kotlin.time.Duration.Companion.seconds
 
-data class DBusNotification(
+public data class DBusNotification(
     val id: UInt,
     val replacesId: UInt,
     val appName: String,
@@ -34,8 +34,8 @@ data class DBusNotification(
     /** Hints with Variants unwrapped. */
     val hints: Map<String, Any?>,
 ) {
-    fun hintString(key: String): String? = hints[key] as? String
-    fun hintBool(key: String): Boolean = when (val v = hints[key]) {
+    public fun hintString(key: String): String? = hints[key] as? String
+    public fun hintBool(key: String): Boolean = when (val v = hints[key]) {
         is Boolean -> v
         is String -> v == "true"
         is Number -> v.toInt() != 0
@@ -43,9 +43,9 @@ data class DBusNotification(
     }
 }
 
-sealed class NotificationEvent {
-    data class Posted(val notification: DBusNotification) : NotificationEvent()
-    data class Closed(val id: UInt, val reason: UInt) : NotificationEvent()
+public sealed class NotificationEvent {
+    public data class Posted(val notification: DBusNotification) : NotificationEvent()
+    public data class Closed(val id: UInt, val reason: UInt) : NotificationEvent()
 }
 
 /**
@@ -53,7 +53,7 @@ sealed class NotificationEvent {
  * with its method return to learn the server-assigned ID, and tracking
  * NotificationClosed signals.
  */
-class NotificationMonitor {
+internal class NotificationMonitor {
     private val logger = Logger.withTag("NotificationMonitor")
 
     fun events(): Flow<NotificationEvent> = channelFlow {

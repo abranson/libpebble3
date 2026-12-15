@@ -92,6 +92,7 @@ internal actual val platformModule: Module = module {
     singleOf(::AndroidPackageChangedReceiver)
     singleOf(::OtherPebbleAndroidApps) bind OtherPebbleApps::class
     singleOf(::AndroidSystemContacts) bind SystemContacts::class
+    singleOf(::AndroidChatPlatform) bind ChatPlatform::class
     singleOf(::UnavailableSystemMessaging) bind SystemMessaging::class
     singleOf(::AndroidPhoneReceiver) bind LegacyPhoneReceiver::class
     singleOf(::NotificationCallDetector)

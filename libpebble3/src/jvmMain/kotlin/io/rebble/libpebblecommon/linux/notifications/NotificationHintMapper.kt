@@ -3,14 +3,14 @@ package io.rebble.libpebblecommon.linux.notifications
 import io.rebble.libpebblecommon.packets.blobdb.TimelineIcon
 
 /** A D-Bus method to invoke when the user picks an action ("service path interface method"). */
-data class RemoteAction(
+public data class RemoteAction(
     val service: String,
     val path: String,
     val iface: String,
     val method: String,
 ) {
-    companion object {
-        fun parse(value: String?): RemoteAction? {
+    public companion object {
+        public fun parse(value: String?): RemoteAction? {
             val tokens = value?.trim()?.split(Regex("\\s+")) ?: return null
             if (tokens.size < 4) return null
             return RemoteAction(tokens[0], tokens[1], tokens[2], tokens[3])
@@ -19,7 +19,7 @@ data class RemoteAction(
 }
 
 /** What a [NotificationHintMapper] pulled out of a raw [DBusNotification]. */
-data class MappedNotification(
+public data class MappedNotification(
     /**
      * Pin title. The *sender* where the desktop distinguishes one — matching Android, which puts
      * EXTRA_TITLE (the person, for messaging apps) here. Falls back to the app's summary.
@@ -57,15 +57,15 @@ data class MappedNotification(
  *
  * Returning null drops the notification.
  */
-interface NotificationHintMapper {
-    fun map(n: DBusNotification): MappedNotification?
+public interface NotificationHintMapper {
+    public fun map(n: DBusNotification): MappedNotification?
 }
 
 /**
  * Plain freedesktop mapping, for desktops with no known extensions: summary/body verbatim, app
  * name as the package key, no remote actions.
  */
-class FreedesktopHintMapper : NotificationHintMapper {
+internal class FreedesktopHintMapper : NotificationHintMapper {
     override fun map(n: DBusNotification): MappedNotification? {
         if (n.summary.isEmpty() && n.body.isEmpty()) return null
         if (n.hintBool("transient")) return null
@@ -86,7 +86,7 @@ class FreedesktopHintMapper : NotificationHintMapper {
  * The icon name from an app_icon value, or null if it was a bitmap path. Accepts both a bare name
  * ("icon-lock-sms") and the "image://theme/..." URI form.
  */
-fun themeIconName(appIcon: String): String? = when {
+public fun themeIconName(appIcon: String): String? = when {
     appIcon.isEmpty() -> null
     appIcon.startsWith("image://theme/") -> appIcon.removePrefix("image://theme/")
     // Anything path-like is a bitmap rather than a theme icon name.

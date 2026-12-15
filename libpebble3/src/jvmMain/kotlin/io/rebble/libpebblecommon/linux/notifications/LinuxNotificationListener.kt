@@ -1,5 +1,8 @@
 package io.rebble.libpebblecommon.linux.notifications
 
+import io.rebble.libpebblecommon.packets.blobdb.TimelineItemFlag
+import io.rebble.libpebblecommon.packets.blobdb.TimelineItemLayout
+import io.rebble.libpebblecommon.packets.blobdb.TimelineActionType
 import co.touchlab.kermit.Logger
 import io.rebble.libpebblecommon.SystemAppIDs.ANDROID_NOTIFICATIONS_UUID
 import io.rebble.libpebblecommon.connection.LibPebble
@@ -14,8 +17,6 @@ import io.rebble.libpebblecommon.di.LibPebbleCoroutineScope
 import io.rebble.libpebblecommon.NotificationConfigFlow
 import io.rebble.libpebblecommon.linux.LinuxDeviceActivity
 import io.rebble.libpebblecommon.notification.NotificationListenerConnection
-import io.rebble.libpebblecommon.notification.trimCannedResponses
-import io.rebble.libpebblecommon.packets.blobdb.TimelineItem
 import io.rebble.libpebblecommon.util.toPebbleColor
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
@@ -24,14 +25,14 @@ import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
 /** What to do when the watch invokes action N on a notification (indexed by actionId). */
-sealed class WatchAction {
+internal sealed class WatchAction {
     data object Dismiss : WatchAction()
     data object Reply : WatchAction()
     data object MuteApp : WatchAction()
     data object Open : WatchAction()
 }
 
-data class ActiveNotification(
+internal data class ActiveNotification(
     val itemId: Uuid,
     val notificationId: String,
     val packageName: String,
@@ -109,7 +110,7 @@ internal class ActiveNotificationTracker(
  * Feeds native-Linux notifications into libpebble3. The injected backend may
  * use freedesktop D-Bus directly or a distro-specific native provider.
  */
-class LinuxNotificationListener(
+internal class LinuxNotificationListener(
     private val scope: LibPebbleCoroutineScope,
     private val notificationAppDao: NotificationAppRealDao,
     private val timelineNotificationDao: TimelineNotificationRealDao,
@@ -159,7 +160,7 @@ class LinuxNotificationListener(
     private suspend fun retirePersistedNotifications(libPebble: LibPebble) {
         val stale = timelineNotificationDao
             .getNotificationsForParent(ANDROID_NOTIFICATIONS_UUID)
-            .filter { TimelineItem.Flag.STATE_READ !in it.content.flags }
+            .filter { TimelineItemFlag.STATE_READ !in it.content.flags }
         stale.forEach { libPebble.markNotificationRead(it.itemId) }
         if (stale.isNotEmpty()) {
             logger.i { "retired ${stale.size} native notifications after restart" }
@@ -208,7 +209,7 @@ class LinuxNotificationListener(
             timestamp = n.timestamp ?: Clock.System.now(),
         ) {
             itemID = itemId
-            layout = TimelineItem.Layout.GenericNotification
+            layout = TimelineItemLayout.GenericNotification
             attributes {
                 // Sender and message only, as on Android. No appName (attr 30) — the firmware's
                 // list row prefers it over the title, so it would show the app where the sender
@@ -221,26 +222,26 @@ class LinuxNotificationListener(
                 appearance.colorArgb?.let { backgroundColor { it.toPebbleColor() } }
             }
             actions {
-                action(TimelineItem.Action.Type.Dismiss) {
+                action(TimelineActionType.Dismiss) {
                     attributes { title { "Dismiss" } }
                 }
                 watchActions += WatchAction.Dismiss
                 if (n.hasReplyAction) {
-                    action(TimelineItem.Action.Type.Response) {
+                    action(TimelineActionType.Response) {
                         attributes {
                             title { "Reply" }
-                            cannedResponse { trimCannedResponses(notificationConfig.value.cannedResponses) }
+                            cannedResponse { notificationConfig.value.cannedResponses }
                         }
                     }
                     watchActions += WatchAction.Reply
                 }
                 if (n.hasDefaultAction) {
-                    action(TimelineItem.Action.Type.Generic) {
+                    action(TimelineActionType.Generic) {
                         attributes { title { "Open on phone" } }
                     }
                     watchActions += WatchAction.Open
                 }
-                action(TimelineItem.Action.Type.Generic) {
+                action(TimelineActionType.Generic) {
                     attributes { title { "Mute app" } }
                 }
                 watchActions += WatchAction.MuteApp

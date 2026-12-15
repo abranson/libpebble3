@@ -247,26 +247,26 @@ public object ConnectedPebble {
     }
 
     /** Watch-scoped timeline maintenance. Local timeline records remain shared and authoritative. */
-    interface TimelineControl {
-        suspend fun resetTimeline(): Boolean
+    public interface TimelineControl {
+        public suspend fun resetTimeline(): Boolean
     }
 
-    class Services(
-        val debug: Debug,
-        val appRunState: AppRunState,
-        val firmware: FirmwareUpdater,
-        val messages: Messages,
-        val time: Time,
-        val appMessages: AppMessages,
-        val logs: Logs,
-        val coreDump: CoreDump,
-        val music: Music,
-        val pkjs: PKJS,
-        val companionAppControl: CompanionAppControl,
-        val devConnection: DevConnection,
-        val screenshot: Screenshot,
-        val language: LanguageInstall,
-        val health: Health,
+    internal class Services internal constructor(
+        internal val debug: Debug,
+        internal val appRunState: AppRunState,
+        internal val firmware: FirmwareUpdater,
+        internal val messages: Messages,
+        internal val time: Time,
+        internal val appMessages: AppMessages,
+        internal val logs: Logs,
+        internal val coreDump: CoreDump,
+        internal val music: Music,
+        internal val pkjs: PKJS,
+        internal val companionAppControl: CompanionAppControl,
+        internal val devConnection: DevConnection,
+        internal val screenshot: Screenshot,
+        internal val language: LanguageInstall,
+        internal val health: Health,
         val timelineControl: TimelineControl,
     )
 

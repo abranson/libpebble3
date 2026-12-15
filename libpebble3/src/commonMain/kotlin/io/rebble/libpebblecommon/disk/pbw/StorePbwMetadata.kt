@@ -6,14 +6,14 @@ import io.rebble.libpebblecommon.web.LockerEntryPlatform
 import kotlin.uuid.Uuid
 
 /** Store identity and artwork for a downloaded PBW, independent of cloud locker membership. */
-data class StorePbwMetadata(
+public data class StorePbwMetadata(
     val uuid: Uuid,
     val appstoreData: LockerEntryAppstoreData,
     val platforms: List<LockerEntryPlatform>,
     val releaseVersion: String? = null,
     val upgradeFrom: InstalledRelease? = null,
 ) {
-    data class InstalledRelease(val storeId: String, val version: String)
+    public data class InstalledRelease(val storeId: String, val version: String)
 
     init {
         require(releaseVersion == null || (

@@ -1,5 +1,7 @@
 package io.rebble.libpebblecommon.linux.notifications
 
+import io.rebble.libpebblecommon.packets.blobdb.TimelineItemFlag
+import io.rebble.libpebblecommon.packets.blobdb.TimelineActionType
 import io.rebble.libpebblecommon.SystemAppIDs.ANDROID_NOTIFICATIONS_UUID
 import io.rebble.libpebblecommon.NotificationConfig
 import io.rebble.libpebblecommon.asFlow
@@ -13,7 +15,6 @@ import io.rebble.libpebblecommon.database.entity.TimelineNotification
 import io.rebble.libpebblecommon.database.entity.buildTimelineNotification
 import io.rebble.libpebblecommon.di.LibPebbleCoroutineScope
 import io.rebble.libpebblecommon.linux.LinuxDeviceActivity
-import io.rebble.libpebblecommon.packets.blobdb.TimelineItem
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -63,7 +64,7 @@ class LinuxNotificationListenerTest {
         val read = notification().let { notification ->
             notification.copy(
                 content = notification.content.copy(
-                    flags = notification.content.flags + TimelineItem.Flag.STATE_READ,
+                    flags = notification.content.flags + TimelineItemFlag.STATE_READ,
                 )
             )
         }
@@ -189,10 +190,10 @@ class LinuxNotificationListenerTest {
         val notification = libPebble.sent.single()
         assertEquals(
             listOf(
-                TimelineItem.Action.Type.Dismiss,
-                TimelineItem.Action.Type.Response,
-                TimelineItem.Action.Type.Generic,
-                TimelineItem.Action.Type.Generic,
+                TimelineActionType.Dismiss,
+                TimelineActionType.Response,
+                TimelineActionType.Generic,
+                TimelineActionType.Generic,
             ),
             notification.content.actions.map { it.type },
         )

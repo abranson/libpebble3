@@ -31,7 +31,7 @@ import kotlin.uuid.Uuid
  * Firmware checks use Rebble cohorts for classic hardware. Core watches use the
  * signed-in account's OTA track, or public GitHub releases when signed out.
  */
-class RebbleWebServices private constructor(
+public class RebbleWebServices private constructor(
     private val token: () -> String?,
     private val bootConfig: RebbleBootConfigProvider,
     private val coreToken: suspend () -> String?,
@@ -39,13 +39,13 @@ class RebbleWebServices private constructor(
     private val httpClientProvider: Lazy<HttpClient>,
 ) : WebServices {
     @JvmOverloads
-    constructor(
+    public constructor(
         token: () -> String?,
         bootConfig: RebbleBootConfigProvider,
         coreToken: suspend () -> String? = { null },
     ) : this(token, bootConfig, coreToken, null, lazy(::newRebbleHttpClient))
 
-    constructor(
+    public constructor(
         token: () -> String?,
         bootConfig: RebbleBootConfigProvider,
         coreToken: suspend () -> String?,
@@ -318,7 +318,7 @@ class RebbleWebServices private constructor(
      * native-image tracing agent records its reflective internals — a real firmware check
      * needs a connected watch, which the tracing container doesn't have.
      */
-    suspend fun selfTest() {
+    public suspend fun selfTest() {
         val candidate = checkNotNull(fetchGithubFirmware("asterix"))
         logger.i { "selfTest: latest PebbleOS ${candidate.version.stringVersion}" }
     }
@@ -343,7 +343,7 @@ class RebbleWebServices private constructor(
 
     private fun accountToken(): String? = token()?.takeIf(String::isNotBlank)
 
-    companion object {
+    public companion object {
         private const val MAX_LOCKER_PAGES = 1_000
         private const val COHORTS_URL = "https://cohorts.rebble.io"
         private const val PEBBLEOS_RELEASES_URL =

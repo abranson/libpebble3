@@ -29,7 +29,7 @@ class HealthOxygenMigrationTest {
             connection.execSQL("PRAGMA user_version = 54")
         }
         val database = Room.databaseBuilder<Database>(name = path)
-            .addMigrations(MIGRATION_54_55)
+            .addMigrations(MIGRATION_55_56, MIGRATION_57_58)
             .setDriver(driver).setQueryCoroutineContext(Dispatchers.IO).build()
         try {
             val dao = database.healthDao()

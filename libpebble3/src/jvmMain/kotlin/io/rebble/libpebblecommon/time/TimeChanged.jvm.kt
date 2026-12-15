@@ -12,4 +12,4 @@ private class JvmTimeChanged : TimeChanged {
     }
 }
 
-actual fun createTimeChanged(appContext: AppContext): TimeChanged = JvmTimeChanged()
+internal actual fun createTimeChanged(appContext: AppContext): TimeChanged = JvmTimeChanged()

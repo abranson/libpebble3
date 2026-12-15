@@ -16,6 +16,8 @@ import io.rebble.libpebblecommon.connection.bt.classic.transport.LinuxRfcommSock
 import io.rebble.libpebblecommon.connection.bt.classic.transport.UnavailableLinuxRfcommSocketFactory
 import io.rebble.libpebblecommon.connection.endpointmanager.timeline.PlatformNotificationActionHandler
 import io.rebble.libpebblecommon.contacts.SystemContacts
+import io.rebble.libpebblecommon.chat.ChatPlatform
+import io.rebble.libpebblecommon.chat.JvmChatPlatform
 import io.rebble.libpebblecommon.messaging.SystemMessaging
 import io.rebble.libpebblecommon.messaging.UnavailableSystemMessaging
 import io.rebble.libpebblecommon.linux.music.LinuxSystemMusicControl
@@ -56,7 +58,7 @@ import org.koin.dsl.module
  * [io.rebble.libpebblecommon.connection.LibPebble3.create]'s
  * `platformOverrides`. This module must not reference a distro-specific class.
  */
-actual val platformModule: Module = module {
+internal actual val platformModule: Module = module {
     single {
         PhoneCapabilities(
             CommonPhoneCapabilities + setOf(
@@ -105,6 +107,7 @@ actual val platformModule: Module = module {
     // geolocation all use distro-specific services.
     singleOf(::JvmSystemCalendar) bind SystemCalendar::class
     singleOf(::JvmSystemContacts) bind SystemContacts::class
+    single<ChatPlatform> { JvmChatPlatform }
     singleOf(::UnavailableSystemMessaging) bind SystemMessaging::class
     singleOf(::JvmLegacyPhoneReceiver) bind LegacyPhoneReceiver::class
     singleOf(::JvmSystemGeolocation) bind SystemGeolocation::class

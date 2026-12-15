@@ -21,7 +21,7 @@ internal interface CreatePlatformIdentifier {
     ): PlatformIdentifier?
 }
 
-expect fun platformCreatePlatformIdentifier(bleConfig: BleConfigFlow, blePlatformConfig: BlePlatformConfig): CreatePlatformIdentifier
+internal expect fun platformCreatePlatformIdentifier(bleConfig: BleConfigFlow, blePlatformConfig: BlePlatformConfig): CreatePlatformIdentifier
 
 internal class RealCreatePlatformIdentifier(
     private val bleConfig: BleConfigFlow,

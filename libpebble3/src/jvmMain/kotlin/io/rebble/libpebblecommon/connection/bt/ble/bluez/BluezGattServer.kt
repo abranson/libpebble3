@@ -324,6 +324,10 @@ internal class BluezGattServer(
         devices[identifier.asString.uppercase()] = sendChannel
     }
 
+    // BlueZ reports subscriptions per characteristic, without identifying the central.
+    fun hasOtherSubscribedDevice(identifier: PebbleBleIdentifier): Boolean =
+        dataCharacteristic.notifying && devices.keys.any { it != identifier.asString.uppercase() }
+
     fun unregisterDevice(identifier: PebbleBleIdentifier) {
         devices.remove(identifier.asString.uppercase())
     }

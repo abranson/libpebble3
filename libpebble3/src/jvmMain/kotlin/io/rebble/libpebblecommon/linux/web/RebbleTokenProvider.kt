@@ -18,12 +18,12 @@ import kotlinx.serialization.json.Json
  * users/me link in boot config with the OAuth token, then cached. Returns null when not signed in
  * (getAccountToken then surfaces as an empty string, matching the reference).
  */
-class RebbleTokenProvider private constructor(
+public class RebbleTokenProvider private constructor(
     private val token: () -> String?,
     private val bootConfig: RebbleBootConfigProvider,
     private val fetchOverride: (suspend (String, String) -> String?)?,
 ) : TokenProvider {
-    constructor(
+    public constructor(
         token: () -> String?,
         bootConfig: RebbleBootConfigProvider,
     ) : this(token, bootConfig, null)
@@ -87,7 +87,7 @@ class RebbleTokenProvider private constructor(
         }
     }
 
-    companion object {
+    public companion object {
         internal fun forTest(
             token: () -> String?,
             bootConfig: RebbleBootConfigProvider,

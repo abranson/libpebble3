@@ -129,8 +129,8 @@ public sealed class PebbleConnectionEvent {
 public interface LibPebble : Scanning, RequestSync, LockerApi, NotificationApps, CallManagement, Calendar,
     OtherPebbleApps, PKJSToken, Watches, Errors, Contacts, AnalyticsEvents, HealthApi, WatchPrefs,
     SystemGeolocation, Timeline, Vibrations, Weather, HealthDataApi, Plugins, AppPermissionsApi,
-    PluginFileAccessApi, NotificationReplies, AppDataUsageApi, PluginActionLogApi, SendTextConfiguration {
-    fun init()
+    PluginFileAccessApi, NotificationReplies, AppDataUsageApi, PluginActionLogApi, Chat, SendTextConfiguration {
+    public fun init()
 
     public val config: StateFlow<LibPebbleConfig>
     public fun updateConfig(config: LibPebbleConfig)
@@ -213,7 +213,7 @@ public interface HealthDataApi {
     public suspend fun getDailySleepSession(dayStartEpochSec: Long): DailySleep?
 
     /** Latest acceptable-or-better SpO2 reading at or before the supplied epoch second. */
-    suspend fun getLatestSpo2Reading(beforeTimestamp: Long): HealthDataEntity?
+    public suspend fun getLatestSpo2Reading(beforeTimestamp: Long): HealthDataEntity?
 
     /** Returns the most recent non-zero heart rate reading, or null if none exists. */
     public suspend fun getLatestHeartRateReading(): LatestHeartRate?
@@ -372,71 +372,72 @@ public interface WatchPrefs {
 public interface Watches {
     /** Doesn't emit until known watches have been loaded. */
     public val watches: Flow<List<PebbleDevice>>
+    public val currentWatches: List<PebbleDevice>
     public val connectionEvents: Flow<PebbleConnectionEvent>
     public fun watchesDebugState(): String
 }
 
-interface WebServices {
+public interface WebServices {
     /** Whether locker and timeline credentials are meaningful only while an account is active. */
-    fun usesAccountSessions(): Boolean = false
+    public fun usesAccountSessions(): Boolean = false
 
     /**
      * Opaque identity for the account used by scoped locker requests. Implementations which do
      * not have account-scoped web services may keep returning null.
      */
-    fun currentAccountSession(): WebAccountSession? = null
+    public fun currentAccountSession(): WebAccountSession? = null
 
-    fun currentLockerSession(): WebAccountSession? = currentAccountSession()
+    public fun currentLockerSession(): WebAccountSession? = currentAccountSession()
 
     /** Return whether [session] still identifies the implementation's current account. */
-    fun isCurrentAccountSession(session: WebAccountSession): Boolean = false
+    public fun isCurrentAccountSession(session: WebAccountSession): Boolean = false
 
     /**
      * Retire previously captured account sessions before local account data is cleared. The
      * default keeps implementations without mutable account credentials source compatible.
      */
-    fun invalidateAccountSessions() {}
+    public fun invalidateAccountSessions() {}
 
-    suspend fun fetchLocker(): LockerModelWrapper?
+    public suspend fun fetchLocker(): LockerModelWrapper?
 
     /**
      * Fetch using the exact account captured in [session]. The default preserves existing
      * implementations which never expose a session; account-backed implementations must provide
      * a scoped request and avoid re-reading mutable auth state for its credentials.
      */
-    suspend fun fetchLocker(session: WebAccountSession): LockerModelWrapper? = null
+    public suspend fun fetchLocker(session: WebAccountSession): LockerModelWrapper? = null
 
-    suspend fun removeFromLocker(id: Uuid): Boolean
+    public suspend fun removeFromLocker(id: Uuid): Boolean
 
     /** Remove from the exact account captured in [session]. */
-    suspend fun removeFromLocker(id: Uuid, session: WebAccountSession): Boolean = false
+    public suspend fun removeFromLocker(id: Uuid, session: WebAccountSession): Boolean = false
 
-    fun firmwareAccountRevision(watch: WatchInfo): StateFlow<Long>? = null
+    public fun firmwareAccountRevision(watch: WatchInfo): StateFlow<Long>? = null
 
-    suspend fun checkForFirmwareUpdate(watch: WatchInfo, force: Boolean): FirmwareUpdateCheckResult
-    fun uploadMemfaultChunk(chunk: ByteArray, watchInfo: WatchInfo)
-    fun uploadAnalyticsHeartbeat(payload: ByteArray, watchInfo: WatchInfo)
+    public suspend fun checkForFirmwareUpdate(watch: WatchInfo, force: Boolean): FirmwareUpdateCheckResult
+    public fun uploadMemfaultChunk(chunk: ByteArray, watchInfo: WatchInfo)
+    public fun uploadAnalyticsHeartbeat(payload: ByteArray, watchInfo: WatchInfo)
 
     /**
      * A timeline token for an app that isn't in the user's locker (e.g. sideloaded) —
      * Pebble.getTimelineToken()'s fallback path when there's no locker user_token. Default is null;
      * a Rebble-backed implementation queries the sandbox-token endpoint.
      */
-    suspend fun getSandboxTimelineToken(uuid: Uuid): String? = null
+    public suspend fun getSandboxTimelineToken(uuid: Uuid): String? = null
 
     /** Fetch a sandbox token using the exact account captured in [session]. */
-    suspend fun getSandboxTimelineToken(uuid: Uuid, session: WebAccountSession): String? = null
+    public suspend fun getSandboxTimelineToken(uuid: Uuid, session: WebAccountSession): String? = null
 }
 
 /**
  * Opaque account-web-service session. Implementations retain any credentials privately and must
  * not expose them from [Any.toString] or diagnostics.
  */
-interface WebAccountSession
+public interface WebAccountSession
 
 /** A selected cloud locker can contain apps originally installed from another store. */
-interface StoreLockerSession : WebAccountSession {
-    val coreLocker: Boolean
+public interface StoreLockerSession : WebAccountSession {
+    public val coreLocker: Boolean
 }
 
 public interface TokenProvider {
@@ -465,31 +466,32 @@ public sealed class FirmwareUpdateCheckResult {
     ) : FirmwareUpdateCheckResult()
 }
 
-interface Calendar {
-    fun calendars(): Flow<List<CalendarEntity>>
-    fun updateCalendarEnabled(calendarId: Int, enabled: Boolean)
-    suspend fun createEvent(calendarId: Int, event: NewCalendarEvent): String?
+public interface Calendar {
+    public fun calendars(): Flow<List<CalendarEntity>>
+    public fun updateCalendarEnabled(calendarId: Int, enabled: Boolean)
+    public fun updateCalendarIcon(calendarId: Int, iconCode: String?)
+    public suspend fun createEvent(calendarId: Int, event: NewCalendarEvent): String?
     /** The synced calendar matching the platform's default for new events, if known. */
-    suspend fun defaultCalendar(): CalendarEntity?
+    public suspend fun defaultCalendar(): CalendarEntity?
 
     /**
      * Reconcile one complete platform-calendar snapshot into the durable Timeline projection.
      * Completion does not imply that a disconnected watch has acknowledged the resulting BlobDB
      * records; normal BlobDB delivery resumes when that watch is connected.
      */
-    suspend fun syncCalendars(beginCommit: () -> Boolean = { true }): CalendarSyncOutcome
+    public suspend fun syncCalendars(beginCommit: () -> Boolean = { true }): CalendarSyncOutcome
 
 }
 
-sealed interface CalendarSyncOutcome {
-    data class Completed(
+public sealed interface CalendarSyncOutcome {
+    public data class Completed(
         val calendarCount: Int,
         val eventCount: Int,
         val reminderCount: Int,
         val calendarEnabled: Boolean,
     ) : CalendarSyncOutcome
 
-    data object SourceUnavailable : CalendarSyncOutcome
+    public data object SourceUnavailable : CalendarSyncOutcome
 }
 
 public fun Flow<List<PebbleDevice>>.forDevice(identifier: String): Flow<PebbleDevice> {
@@ -521,24 +523,24 @@ public interface LockerApi {
      * [loadOnWatch] launches it once it has synced; leave it off for background installs.
      * [granted]: the answers to [reviewSideload].
      */
-    suspend fun sideloadApp(pbwPath: Path, loadOnWatch: Boolean = true, granted: Map<String, Boolean?> = emptyMap()): Boolean
+    public suspend fun sideloadApp(pbwPath: Path, loadOnWatch: Boolean = true, granted: Map<String, Boolean?> = emptyMap()): Boolean
     /** Null if there's nothing to ask, or the pbw can't be read. */
-    suspend fun reviewSideload(pbwPath: Path): InstallReview?
-    suspend fun reviewInstall(appUuid: Uuid, appName: String, requested: RequestedPermissions): InstallReview?
+    public suspend fun reviewSideload(pbwPath: Path): InstallReview?
+    public suspend fun reviewInstall(appUuid: Uuid, appName: String, requested: RequestedPermissions): InstallReview?
     /** Import a store download with its identity and artwork, without requiring an account. */
-    suspend fun sideloadApp(
+    public suspend fun sideloadApp(
         pbwPath: Path,
         storeMetadata: StorePbwMetadata,
         loadOnWatch: Boolean = true,
     ): Boolean
     /** Import a reviewed store package, preserving both its store identity and permission choices. */
-    suspend fun sideloadApp(pbwPath: Path, storeMetadata: StorePbwMetadata, granted: Map<String, Boolean?>): Boolean
+    public suspend fun sideloadApp(pbwPath: Path, storeMetadata: StorePbwMetadata, granted: Map<String, Boolean?>): Boolean
     /** Associate an unlinked sideloaded app without changing its binary, version or order. */
-    suspend fun associateStoreMetadata(storeMetadata: StorePbwMetadata): Boolean
-    fun getAllLockerBasicInfo(): Flow<List<AppBasicProperties>>
-    fun getAllLockerUuids(): Flow<List<Uuid>>
-    fun getLocker(type: AppType, searchQuery: String?, limit: Int): Flow<List<LockerWrapper>>
-    fun getLockerApp(id: Uuid): Flow<LockerWrapper?>
+    public suspend fun associateStoreMetadata(storeMetadata: StorePbwMetadata): Boolean
+    public fun getAllLockerBasicInfo(): Flow<List<AppBasicProperties>>
+    public fun getAllLockerUuids(): Flow<List<Uuid>>
+    public fun getLocker(type: AppType, searchQuery: String?, limit: Int): Flow<List<LockerWrapper>>
+    public fun getLockerApp(id: Uuid): Flow<LockerWrapper?>
     /**
      * [id]'s permissions, or every installed app's if [id] is null. For one app, null until its pbw
      * has been fetched, so what it uses isn't known yet.
@@ -555,31 +557,34 @@ public interface LockerApi {
     /** The domains [uuid]'s config page may connect to, each covering its subdomains; null for any. */
     public suspend fun configPageDomains(uuid: Uuid): List<String>?
     /** A text file from an installed app's pbw, or null if the app or file is missing. */
-    suspend fun getAppFile(uuid: Uuid, name: String): String?
-    suspend fun setAppOrder(id: Uuid, order: Int)
-    suspend fun setAppOrder(orderedIds: List<Uuid>): Boolean
-    suspend fun waitUntilAppSyncedToWatch(id: Uuid, identifier: PebbleIdentifier, timeout: Duration): Boolean
+    public suspend fun getAppFile(uuid: Uuid, name: String): String?
+    public suspend fun setAppOrder(id: Uuid, order: Int)
+    /** Hides a locker app from the watch's launcher; it stays installed and launchable from the phone. */
+    public suspend fun setAppHiddenInLauncher(id: Uuid, hidden: Boolean)
+
+    public suspend fun setAppOrder(orderedIds: List<Uuid>): Boolean
+    public suspend fun waitUntilAppSyncedToWatch(id: Uuid, identifier: PebbleIdentifier, timeout: Duration): Boolean
     /** Also erases everything the app stored, on this phone and on connected watches. */
-    suspend fun removeApp(id: Uuid): Boolean
-    suspend fun addAppToLocker(app: LockerEntry, granted: Map<String, Boolean?> = emptyMap())
+    public suspend fun removeApp(id: Uuid): Boolean
+    public suspend fun addAppToLocker(app: LockerEntry, granted: Map<String, Boolean?> = emptyMap())
     /** [permissions]: the user's decisions for these apps from other devices or the web store. */
-    suspend fun addAppsToLocker(
+    public suspend fun addAppsToLocker(
         apps: List<LockerEntry>,
         permissions: Map<Uuid, Map<String, PermissionDecisionRecord>> = emptyMap(),
     )
     /** Lets the next locker sync replace a sideloaded app with its copy in the user's locker. */
-    suspend fun clearSideloaded(id: Uuid)
+    public suspend fun clearSideloaded(id: Uuid)
     /** Add only if [session] still owns the account-backed locker. */
-    suspend fun addAppToLocker(app: LockerEntry, session: WebAccountSession): Boolean = false
+    public suspend fun addAppToLocker(app: LockerEntry, session: WebAccountSession): Boolean = false
 
     /** Add only if [session] still owns the account-backed locker. */
-    suspend fun addAppsToLocker(
+    public suspend fun addAppsToLocker(
         apps: List<LockerEntry>,
         session: WebAccountSession,
     ): Boolean = false
 
     /** Serialize locker selection with local commits from the previously active store. */
-    suspend fun transitionLockerSelection(commit: () -> Boolean): Boolean = commit()
+    public suspend fun transitionLockerSelection(commit: () -> Boolean): Boolean = commit()
 
     /**
      * Retire cloud-owned locker state before atomically publishing replacement account
@@ -587,10 +592,10 @@ public interface LockerApi {
      *
      * The default keeps non-account-aware implementations source compatible.
      */
-    suspend fun transitionAccount(commitCredentials: () -> Boolean): Boolean = commitCredentials()
+    public suspend fun transitionAccount(commitCredentials: () -> Boolean): Boolean = commitCredentials()
 
-    fun restoreSystemAppOrder()
-    val activeWatchface: StateFlow<LockerWrapper?>
+    public fun restoreSystemAppOrder()
+    public val activeWatchface: StateFlow<LockerWrapper?>
 }
 
 public interface Contacts {
@@ -604,9 +609,8 @@ public interface Contacts {
     public suspend fun getContactImage(lookupKey: String): PebbleBitmap?
 }
 
-@Stable
-interface NotificationApps {
-    fun notificationApps(): Flow<List<AppWithCount>>
+public interface NotificationApps {
+    public fun notificationApps(): Flow<List<AppWithCount>>
 
     /**
      * Tombstones the source identified by [packageName]. A later normal notification-source
@@ -614,10 +618,10 @@ interface NotificationApps {
      *
      * [packageName] must not be blank.
      */
-    suspend fun forgetNotificationApp(packageName: String)
-    fun notificationAppChannelCounts(packageName: String): Flow<List<ChannelAndCount>>
-    fun mostRecentNotificationsFor(pkg: String?, channelId: String?, contactId: String?, limit: Int): Flow<List<NotificationEntity>>
-    fun mostRecentNotificationParticipants(limit: Int): Flow<List<String>>
+    public suspend fun forgetNotificationApp(packageName: String)
+    public fun notificationAppChannelCounts(packageName: String): Flow<List<ChannelAndCount>>
+    public fun mostRecentNotificationsFor(pkg: String?, channelId: String?, contactId: String?, limit: Int): Flow<List<NotificationEntity>>
+    public fun mostRecentNotificationParticipants(limit: Int): Flow<List<String>>
 
     /**
      * Update mute state of the specified app. Updates all apps if [packageName] is null.
@@ -704,6 +708,7 @@ public class LibPebble3 internal constructor(
     private val pluginFileAccess: PluginFileAccess,
     private val notificationReplies: NotificationReplies,
     private val respectDoNotDisturbMigrator: RespectDoNotDisturbMigrator,
+    private val chatManager: ChatManager,
     private val sendTextManager: SendTextManager,
 ) : LibPebble, Scanning by scanning, RequestSync by webSyncManager, LockerApi by locker,
     NotificationApps by notificationApi, Calendar by phoneCalendarSyncer,
@@ -714,62 +719,62 @@ public class LibPebble3 internal constructor(
     HealthDataApi by health, Plugins by pluginClient,
     AppPermissionsApi by appPermissions, PluginFileAccessApi by pluginFileAccess,
     NotificationReplies by notificationReplies, AppDataUsageApi by appDataUsage,
-    PluginActionLogApi by pluginActionLog, SendTextConfiguration by sendTextManager {
+    PluginActionLogApi by pluginActionLog, Chat by chatManager, SendTextConfiguration by sendTextManager {
     private val logger = Logger.withTag("LibPebble3")
     private val initialized = AtomicBoolean(false)
 
     /** Whether config initialization loaded a pre-existing persisted value. */
-    val configLoadedFromStorage: Boolean = libPebbleConfigFlow.configLoadedFromStorage
+    public val configLoadedFromStorage: Boolean = libPebbleConfigFlow.configLoadedFromStorage
 
     /** Whether this settings store was originally initialized from generated defaults. */
-    val configGeneratedFromDefault: Boolean = libPebbleConfigFlow.configGeneratedFromDefault
+    public val configGeneratedFromDefault: Boolean = libPebbleConfigFlow.configGeneratedFromDefault
 
     /** Exact character length of the config value written by this concrete runtime. */
-    fun serializedConfigLength(config: LibPebbleConfig): Int =
+    public fun serializedConfigLength(config: LibPebbleConfig): Int =
         libPebbleConfigFlow.serializedLength(config)
 
     /** Explicit OS-bond import for concrete runtimes such as the Linux daemon. */
-    suspend fun importBondedWatches(
+    public suspend fun importBondedWatches(
         beginCommit: () -> Boolean,
     ): BondedWatchImportOutcome = watchManager.importBondedWatches(beginCommit)
 
     /** Ordered daemon seam: publish this connection goal before returning. */
-    fun requestConnectionImmediately(identifier: PebbleIdentifier) {
+    public fun requestConnectionImmediately(identifier: PebbleIdentifier) {
         watchManager.requestConnectionImmediately(identifier)
     }
 
     /** Ordered daemon seam: retire a previously published connection goal before returning. */
-    fun cancelConnectionImmediately(identifier: PebbleIdentifier) {
+    public fun cancelConnectionImmediately(identifier: PebbleIdentifier) {
         watchManager.requestDisconnectionImmediately(identifier)
     }
 
     /** Wait until an ordered cancellation has retired both its goal and transport attempt. */
-    suspend fun awaitConnectionRetired(identifier: PebbleIdentifier) {
+    public suspend fun awaitConnectionRetired(identifier: PebbleIdentifier) {
         watchManager.awaitConnectionRetired(identifier)
     }
 
     /** Atomically install a complete health-settings record only for a fresh database. */
-    suspend fun initializeHealthSettingsIfAbsent(
+    public suspend fun initializeHealthSettingsIfAbsent(
         transform: (HealthSettings) -> HealthSettings,
     ): HealthSettingsInitialization? = health.initializeHealthSettingsIfAbsent(transform)
 
     /** Durably replace the complete health-settings record in one transaction. */
-    suspend fun persistHealthSettings(healthSettings: HealthSettings) {
+    public suspend fun persistHealthSettings(healthSettings: HealthSettings) {
         health.persistHealthSettings(healthSettings)
     }
 
     /** Durably update one learned notification application's mute state before returning. */
-    suspend fun persistNotificationAppMuteState(packageName: String, muteState: MuteState) {
+    public suspend fun persistNotificationAppMuteState(packageName: String, muteState: MuteState) {
         notificationApi.persistNotificationAppMuteState(packageName, muteState)
     }
 
     /** Atomically reconcile all learned application mute states with canonical daemon policy. */
-    suspend fun reconcileNotificationAppMuteStates(muteStates: Map<String, MuteState>) {
+    public suspend fun reconcileNotificationAppMuteStates(muteStates: Map<String, MuteState>) {
         notificationApi.reconcileNotificationAppMuteStates(muteStates)
     }
 
     /** A settings page may only decide permissions exposed for this installed app. */
-    suspend fun setInstalledAppPermission(id: Uuid, permission: String, granted: Boolean): Boolean {
+    public suspend fun setInstalledAppPermission(id: Uuid, permission: String, granted: Boolean): Boolean {
         var changed = false
         locker.mutateForLiveLockerApp(id) {
             if (locker.getApp(id)?.systemApp != false) return@mutateForLiveLockerApp
@@ -781,7 +786,7 @@ public class LibPebble3 internal constructor(
         return changed
     }
 
-    suspend fun grantInstalledAppFolder(id: Uuid, scope: String, mode: FileAccessMode, handle: String): Boolean {
+    public suspend fun grantInstalledAppFolder(id: Uuid, scope: String, mode: FileAccessMode, handle: String): Boolean {
         var granted = false
         locker.mutateForLiveLockerApp(id) {
             if (locker.getApp(id)?.systemApp != false) return@mutateForLiveLockerApp
@@ -793,7 +798,7 @@ public class LibPebble3 internal constructor(
         return granted
     }
 
-    suspend fun revokeInstalledAppFolder(id: Uuid, scope: String): Boolean {
+    public suspend fun revokeInstalledAppFolder(id: Uuid, scope: String): Boolean {
         var revoked = false
         locker.mutateForLiveLockerApp(id) {
             if (locker.getApp(id)?.systemApp != false ||
@@ -921,10 +926,11 @@ public class LibPebble3 internal constructor(
             transcriptionProvider: TranscriptionProvider,
             injectedPKJSHttpInterceptors: InjectedPKJSHttpInterceptors = InjectedPKJSHttpInterceptors(emptyList()),
             pluginOAuthApi: PluginOAuthApi? = null,
+            strings: StateFlow<LibPebbleStrings> = MutableStateFlow(LibPebbleStrings()),
             /** Platform bindings replacing the defaults; see [initKoin]. */
             platformOverrides: List<Module> = emptyList(),
         ): LibPebble {
-            koin = initKoin(defaultConfig, webServices, appContext, tokenProvider, proxyTokenProvider, transcriptionProvider, injectedPKJSHttpInterceptors, pluginOAuthApi, platformOverrides)
+            koin = initKoin(defaultConfig, webServices, appContext, tokenProvider, proxyTokenProvider, transcriptionProvider, injectedPKJSHttpInterceptors, pluginOAuthApi, strings, platformOverrides)
             // Reads the persisted config (not defaultConfig), but must still precede anything that
             // touches Kable's shared central manager. Every Koin single here is lazy, and Kable is
             // only reached on the first scan/connect, which happens after create() returns.

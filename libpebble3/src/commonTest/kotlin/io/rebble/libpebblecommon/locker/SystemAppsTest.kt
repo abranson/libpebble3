@@ -1,10 +1,10 @@
 package io.rebble.libpebblecommon.locker
 
+import io.rebble.libpebblecommon.messaging.usesSendTextRoutes
 import io.rebble.libpebblecommon.SystemAppIDs
 import io.rebble.libpebblecommon.metadata.WatchType
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class SystemAppsTest {
@@ -12,9 +12,9 @@ class SystemAppsTest {
     fun sendTextIsAvailableOnTimeEraWatches() {
         val sendText = SystemApps.entries.single { it.uuid == SystemAppIDs.SMS_APP_UUID }
 
-        assertEquals("Send Text", sendText.displayName)
+        assertEquals(if (usesSendTextRoutes) "Send Text" else "Chat", sendText.displayName)
         assertEquals(AppType.Watchapp, sendText.type)
-        assertFalse(WatchType.APLITE in sendText.compatiblePlatforms)
+        assertEquals(!usesSendTextRoutes, WatchType.APLITE in sendText.compatiblePlatforms)
         assertTrue(WatchType.BASALT in sendText.compatiblePlatforms)
         assertTrue(WatchType.CHALK in sendText.compatiblePlatforms)
     }

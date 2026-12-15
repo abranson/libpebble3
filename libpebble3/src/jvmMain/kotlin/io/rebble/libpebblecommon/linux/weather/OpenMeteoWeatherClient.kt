@@ -24,7 +24,7 @@ import kotlinx.serialization.json.longOrNull
 import kotlin.math.roundToInt
 
 /** Two-day Pebble weather with optional daily forecasts for timeline pins. */
-data class OpenMeteoForecast @JvmOverloads constructor(
+public data class OpenMeteoForecast @JvmOverloads constructor(
     val text: String,
     val temperature: Short,
     val timestampEpochSeconds: Long,
@@ -38,7 +38,7 @@ data class OpenMeteoForecast @JvmOverloads constructor(
 )
 
 @Serializable
-data class OpenMeteoPinDay(
+public data class OpenMeteoPinDay(
     val sunriseEpochSeconds: Long?,
     val sunsetEpochSeconds: Long?,
     val high: Short,
@@ -52,18 +52,18 @@ internal data class OpenMeteoHttpResponse(
 )
 
 /** Keyless, bounded Open-Meteo forecast client for native Linux integrations. */
-class OpenMeteoWeatherClient private constructor(
+public class OpenMeteoWeatherClient private constructor(
     private val request: suspend (String) -> OpenMeteoHttpResponse,
 ) {
-    constructor() : this(::requestOpenMeteo)
+    public constructor() : this(::requestOpenMeteo)
 
-    suspend fun fetch(
+    public suspend fun fetch(
         latitude: Double,
         longitude: Double,
         imperial: Boolean,
     ): OpenMeteoForecast? = fetch(latitude, longitude, imperial, includePinDays = false)
 
-    suspend fun fetch(
+    public suspend fun fetch(
         latitude: Double,
         longitude: Double,
         imperial: Boolean,
@@ -76,7 +76,7 @@ class OpenMeteoWeatherClient private constructor(
         return parseOpenMeteoForecast(response.body, includePinDays)
     }
 
-    companion object {
+    public companion object {
         internal fun forTest(
             request: suspend (String) -> OpenMeteoHttpResponse,
         ): OpenMeteoWeatherClient = OpenMeteoWeatherClient(request)

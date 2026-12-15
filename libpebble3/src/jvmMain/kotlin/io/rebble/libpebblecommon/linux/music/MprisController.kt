@@ -33,7 +33,7 @@ import kotlin.time.Duration.Companion.seconds
  * retries when there is no session bus (e.g. build container).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-class MprisController(private val scope: LibPebbleCoroutineScope) {
+internal class MprisController(private val scope: LibPebbleCoroutineScope) {
     private val logger = Logger.withTag("MprisController")
     private val dispatcher = Dispatchers.IO.limitedParallelism(1)
 

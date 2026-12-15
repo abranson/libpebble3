@@ -8,16 +8,16 @@ internal fun isCanonicalBluetoothAddress(address: String): Boolean =
     BLUETOOTH_ADDRESS_REGEX.matches(address)
 
 // mac address on android, uuid on ios etc
-actual data class PebbleBleIdentifier(val id: String) : PebbleIdentifier {
+public actual data class PebbleBleIdentifier(val id: String) : PebbleIdentifier {
     actual override val asString: String = id
 }
 
-actual fun String.asPebbleBleIdentifier(): PebbleBleIdentifier {
+internal actual fun String.asPebbleBleIdentifier(): PebbleBleIdentifier {
     return PebbleBleIdentifier(this)
 }
 
 @ConsistentCopyVisibility
-actual data class PebbleBtClassicIdentifier private constructor(
+internal actual data class PebbleBtClassicIdentifier private constructor(
     val macAddress: String,
 ) : PebbleIdentifier {
     actual override val asString: String = macAddress
@@ -37,6 +37,6 @@ actual data class PebbleBtClassicIdentifier private constructor(
     }
 }
 
-actual fun String.asPebbleBtClassicIdentifier(): PebbleBtClassicIdentifier {
+internal actual fun String.asPebbleBtClassicIdentifier(): PebbleBtClassicIdentifier {
     return PebbleBtClassicIdentifier(this)
 }

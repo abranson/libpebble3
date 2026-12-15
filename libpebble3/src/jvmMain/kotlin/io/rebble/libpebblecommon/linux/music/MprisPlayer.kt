@@ -10,13 +10,13 @@ import org.freedesktop.dbus.messages.DBusSignal
  */
 @Suppress("FunctionName")
 @DBusInterfaceName("org.mpris.MediaPlayer2.Player")
-interface MprisPlayer : DBusInterface {
-    fun Play()
-    fun Pause()
-    fun PlayPause()
-    fun Next()
-    fun Previous()
+public interface MprisPlayer : DBusInterface {
+    public fun Play()
+    public fun Pause()
+    public fun PlayPause()
+    public fun Next()
+    public fun Previous()
 
     /** Emitted when playback position jumps; [position] is in microseconds. */
-    class Seeked(path: String, val position: Long) : DBusSignal(path, position)
+    public class Seeked(path: String, public val position: Long) : DBusSignal(path, position)
 }

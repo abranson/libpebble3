@@ -12,7 +12,7 @@ import kotlin.uuid.Uuid
 // Platform GATT central seam: Android/iOS build a Kable connector; native
 // Linux supplies a BlueZ D-Bus connector instead. Kable's desktop backend
 // binds btleplug via UniFFI+JNA, which does not work in a GraalVM native image.
-expect fun libpebbleGattConnector(
+internal expect fun libpebbleGattConnector(
     identifier: PebbleBleIdentifier,
     platformIdentifier: PlatformIdentifier,
     scope: ConnectionCoroutineScope,

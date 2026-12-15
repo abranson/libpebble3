@@ -5,10 +5,9 @@ import com.russhwolf.settings.Settings
 import com.russhwolf.settings.set
 import io.rebble.libpebblecommon.WatchConfigFlow
 import io.rebble.libpebblecommon.connection.PebbleIdentifier
+import io.rebble.libpebblecommon.connection.endpointmanager.blobdb.BlobDbDaos
 import io.rebble.libpebblecommon.connection.endpointmanager.blobdb.TimeProvider
 import io.rebble.libpebblecommon.database.dao.LockerEntryRealDao
-import io.rebble.libpebblecommon.database.entity.ChatRepliesEntry
-import io.rebble.libpebblecommon.database.entity.ChatRepliesEntryDao
 import io.rebble.libpebblecommon.di.ConnectionCoroutineScope
 import io.rebble.libpebblecommon.locker.AppType
 import io.rebble.libpebblecommon.packets.AppReorderRequest
@@ -29,7 +28,7 @@ internal class AppOrderManager(
     identifier: PebbleIdentifier,
     private val settings: Settings,
     private val lockerDao: LockerEntryRealDao,
-    private val chatRepliesDao: ChatRepliesEntryDao,
+    private val blobDatabases: BlobDbDaos,
     private val connectionScope: ConnectionCoroutineScope,
     private val watchConfigFlow: WatchConfigFlow,
     private val service: AppReorderService,
@@ -56,7 +55,7 @@ internal class AppOrderManager(
         // The watch drops UUIDs it can't resolve when it stores the order, and Chat only exists
         // there once its replies record has synced.
         connectionScope.launch {
-            chatRepliesDao.existsOnWatch(transport, ChatRepliesEntry.KEY)
+            blobDatabases.repliesOnWatch(transport)
                 .distinctUntilChanged()
                 .drop(1)
                 .filter { it }

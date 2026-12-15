@@ -29,7 +29,7 @@ class LockerEntryOrderJvmTest {
             val first = entry("First", 0)
             val retained = entry("Retained", 1)
             val last = entry("Last", 2)
-            dao.insertOrReplace(listOf(first, retained, last))
+            dao.insertOrReplaceAndOrder(listOf(first, retained, last), syncLimit = Int.MAX_VALUE)
 
             assertTrue(dao.setOrder(listOf(last.id, first.id), syncLimit = 2))
             assertEquals(

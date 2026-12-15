@@ -36,32 +36,32 @@ import kotlin.time.Duration.Companion.seconds
  * so [UnavailableLinuxRfcommSocketFactory] returns no socket. Platforms can replace the factory
  * through Koin without changing the Classic transport lifecycle.
  */
-interface LinuxRfcommSocket {
+public interface LinuxRfcommSocket {
     /** Connects before [timeoutMillis] expires. False means the connection was refused or timed out. */
-    suspend fun connect(timeoutMillis: Long): Boolean
+    public suspend fun connect(timeoutMillis: Long): Boolean
 
     /** Returns -1 at EOF. */
-    suspend fun read(buffer: ByteArray): Int
+    public suspend fun read(buffer: ByteArray): Int
 
     /** Writes at most [length] bytes and returns the number accepted. */
-    suspend fun write(buffer: ByteArray, offset: Int, length: Int): Int
+    public suspend fun write(buffer: ByteArray, offset: Int, length: Int): Int
 
-    suspend fun flush()
+    public suspend fun flush()
 
     /** Interrupts any pending connect, read, or write without waiting for them to return. */
-    fun shutdown()
+    public fun shutdown()
 
     /** Releases the underlying descriptor after its reader and writer have stopped. */
-    suspend fun close()
+    public suspend fun close()
 }
 
-fun interface LinuxRfcommSocketFactory {
+public fun interface LinuxRfcommSocketFactory {
     /** Creates a socket for the legacy Pebble RFCOMM [channel], or null when unsupported. */
-    fun create(address: String, channel: Int): LinuxRfcommSocket?
+    public fun create(address: String, channel: Int): LinuxRfcommSocket?
 }
 
 /** Generic JVM fallback for platforms that do not supply a direct RFCOMM socket. */
-object UnavailableLinuxRfcommSocketFactory : LinuxRfcommSocketFactory {
+public object UnavailableLinuxRfcommSocketFactory : LinuxRfcommSocketFactory {
     override fun create(address: String, channel: Int): LinuxRfcommSocket? = null
 }
 
@@ -71,7 +71,7 @@ object UnavailableLinuxRfcommSocketFactory : LinuxRfcommSocketFactory {
  * The factory is intentionally a narrow seam: direct outbound RFCOMM setup is platform specific,
  * while pairing, connection timing, protocol pumps and shutdown semantics stay shared.
  */
-class JvmBtClassicConnector private constructor(
+internal class JvmBtClassicConnector private constructor(
     private val identifier: PebbleBtClassicIdentifier,
     private val pebbleProtocolStreams: PebbleProtocolStreams,
     private val connectionCoroutineScope: ConnectionCoroutineScope,

@@ -17,15 +17,15 @@ import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import kotlin.uuid.Uuid
 
 /** Bounded RGB thumbnail: little-endian width/height followed by packed RGB bytes. */
-class LinuxNotificationImage private constructor(private val bytes: ByteArray) {
-    val width = u16(bytes, 0)
-    val height = u16(bytes, 2)
-    val aspect: UByte get() = checkNotNull(aspectSixteenths(width, height))
-    fun encode(): ByteArray = bytes.copyOf()
+public class LinuxNotificationImage private constructor(private val bytes: ByteArray) {
+    public val width: Int = u16(bytes, 0)
+    public val height: Int = u16(bytes, 2)
+    public val aspect: UByte get() = checkNotNull(aspectSixteenths(width, height))
+    public fun encode(): ByteArray = bytes.copyOf()
     override fun equals(other: Any?): Boolean = other is LinuxNotificationImage && bytes.contentEquals(other.bytes)
     override fun hashCode(): Int = bytes.contentHashCode()
 
-    fun forWatch(width: Int, height: Int): EncodedImage? {
+    public fun forWatch(width: Int, height: Int): EncodedImage? {
         if (width !in 1..ImagingService.MAX_DIM || height !in 1..ImagingService.MAX_DIM) return null
         val scale = maxOf(width.toDouble() / this.width, height.toDouble() / this.height)
         val cropX = (this.width - width / scale) / 2
@@ -46,12 +46,12 @@ class LinuxNotificationImage private constructor(private val bytes: ByteArray) {
         return ImageEncoder.encode(argb, width, height)
     }
 
-    companion object {
-        const val MAX_DIMENSION = 128
-        const val MAX_BYTES = 4 + MAX_DIMENSION * MAX_DIMENSION * 3
+    public companion object {
+        public const val MAX_DIMENSION: Int = 128
+        public const val MAX_BYTES: Int = 4 + MAX_DIMENSION * MAX_DIMENSION * 3
         private fun u16(bytes: ByteArray, offset: Int) =
             (bytes[offset].toInt() and 255) or ((bytes[offset + 1].toInt() and 255) shl 8)
-        fun decode(bytes: ByteArray): LinuxNotificationImage? {
+        public fun decode(bytes: ByteArray): LinuxNotificationImage? {
             if (bytes.size !in 7..MAX_BYTES) return null
             val w = u16(bytes, 0); val h = u16(bytes, 2)
             if (w !in 1..MAX_DIMENSION || h !in 1..MAX_DIMENSION || bytes.size != 4 + w * h * 3) return null
@@ -61,7 +61,7 @@ class LinuxNotificationImage private constructor(private val bytes: ByteArray) {
 }
 
 /** Watch fetches are keyed by timeline UUID, including after the daemon restarts. */
-class LinuxNotificationImageStore(
+internal class LinuxNotificationImageStore(
     directory: Path? = null,
 ) : NotificationImageProvider {
     private val directory: Path by lazy { directory ?: JvmPaths.cacheSubdir("notification-images") }

@@ -1,10 +1,9 @@
-package io.rebble.libpebblecommon.connection.endpointmanager.audio
+package io.rebble.libpebblecommon.voice
 
-import io.rebble.libpebblecommon.voice.VoiceEncoderInfo
 import org.xiph.speex.SpeexDecoder
 import java.io.StreamCorruptedException
 
-actual class SpeexAudioFrameDecoder actual constructor() : AudioFrameDecoder {
+public actual class SpeexAudioFrameDecoder actual constructor() : AudioFrameDecoder {
     override fun open(encoderInfo: VoiceEncoderInfo): AudioPcmDecoder? {
         val info = encoderInfo as? VoiceEncoderInfo.Speex ?: return null
         val mode = when (info.sampleRate) {

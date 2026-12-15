@@ -10,22 +10,22 @@ import kotlinx.coroutines.flow.StateFlow
  *
  * Implementations block and are called on [kotlinx.coroutines.Dispatchers.IO].
  */
-interface VolumeControl {
+public interface VolumeControl {
     /** Last known volume in percent, or null while unknown. */
-    val volumePercent: StateFlow<Int?>
+    public val volumePercent: StateFlow<Int?>
 
     /** Read the current volume into [volumePercent]. */
-    fun refresh()
+    public fun refresh()
 
     /** Step the volume; [delta] is a signed count of user-perceptible steps, normally ±1. */
-    fun step(delta: Int)
+    public fun step(delta: Int)
 }
 
 /**
  * Fallback volume control: drives the active MPRIS player's own Volume property. Only affects that
  * player, not the device, and does nothing for players that don't publish Volume.
  */
-class MprisVolume(private val mpris: MprisController) : VolumeControl {
+internal class MprisVolume(private val mpris: MprisController) : VolumeControl {
     override val volumePercent: StateFlow<Int?> = mpris.activeVolumePercent
 
     /** MPRIS pushes Volume via PropertiesChanged, so there is nothing to poll. */

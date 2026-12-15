@@ -1,5 +1,6 @@
 package io.rebble.libpebblecommon.linux.notifications
 
+import io.rebble.libpebblecommon.packets.blobdb.TimelineActionType
 import io.rebble.libpebblecommon.NotificationConfig
 import io.rebble.libpebblecommon.asFlow
 import io.rebble.libpebblecommon.connection.FakeLibPebble
@@ -81,9 +82,9 @@ class LinuxNotificationActionHandlerTest {
         assertEquals(emptyList(), harness.backend.commands)
     }
 
-    private fun replyAction() = BaseAction(1u, TimelineItem.Action.Type.Response, emptyList())
+    private fun replyAction() = BaseAction(1u, TimelineActionType.Response, emptyList())
 
-    private fun muteAction() = BaseAction(2u, TimelineItem.Action.Type.Generic, emptyList())
+    private fun muteAction() = BaseAction(2u, TimelineActionType.Generic, emptyList())
 
     private fun titleAttribute(text: String): List<TimelineItem.Attribute> = listOf(
         TimelineItem.Attribute(TimelineAttribute.Title.id, text.encodeToByteArray().toUByteArray()),

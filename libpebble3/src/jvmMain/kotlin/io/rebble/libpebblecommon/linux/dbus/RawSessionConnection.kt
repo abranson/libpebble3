@@ -14,7 +14,7 @@ import org.freedesktop.dbus.types.UInt32
  * bus kills monitors for), and calling methods on arbitrary interfaces without pre-declared
  * Java interface classes.
  */
-class RawSessionConnection private constructor(
+internal class RawSessionConnection private constructor(
     private val transport: AbstractTransport,
 ) : AutoCloseable {
     private val factory = transport.messageFactory

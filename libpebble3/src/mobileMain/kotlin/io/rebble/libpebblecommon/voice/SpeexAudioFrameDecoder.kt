@@ -1,11 +1,10 @@
-package io.rebble.libpebblecommon.connection.endpointmanager.audio
+package io.rebble.libpebblecommon.voice
 
 import coredevices.speex.SpeexCodec
 import coredevices.speex.SpeexDecodeResult
-import io.rebble.libpebblecommon.voice.VoiceEncoderInfo
 
 @OptIn(ExperimentalUnsignedTypes::class)
-actual class SpeexAudioFrameDecoder actual constructor() : AudioFrameDecoder {
+public actual class SpeexAudioFrameDecoder actual constructor() : AudioFrameDecoder {
     override fun open(encoderInfo: VoiceEncoderInfo): AudioPcmDecoder? {
         val speex = encoderInfo as? VoiceEncoderInfo.Speex ?: return null
         val codec = SpeexCodec(

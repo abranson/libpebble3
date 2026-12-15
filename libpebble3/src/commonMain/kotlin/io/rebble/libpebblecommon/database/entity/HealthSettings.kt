@@ -215,7 +215,7 @@ internal fun defaultHealthSettings(): HealthSettings {
     )
 }
 
-suspend fun HealthSettingsEntryDao.setWatchSettings(healthSettings: HealthSettings) {
+internal suspend fun HealthSettingsEntryDao.setWatchSettings(healthSettings: HealthSettings) {
     val now = Clock.System.now().asMillisecond()
     val activityPrefs = ActivityPrefsValue(
         heightMm = healthSettings.heightMm,
@@ -287,7 +287,7 @@ suspend fun HealthSettingsEntryDao.setWatchSettings(healthSettings: HealthSettin
 }
 
 /** Re-derives the age from the birth year (filling it in if missing), and the heart rate zones from the age. */
-suspend fun HealthSettingsEntryDao.updateAgeDerivedSettings() {
+internal suspend fun HealthSettingsEntryDao.updateAgeDerivedSettings() {
     val stored = ActivityPrefsValue.fromString(getEntry(KEY_ACTIVITY_PREFERENCES)?.value) ?: return
     val activityPrefs = stored.withBirthYear(currentYear())
     if (activityPrefs != stored) {
@@ -317,7 +317,7 @@ suspend fun HealthSettingsEntryDao.updateAgeDerivedSettings() {
 }
 
 @Serializable
-data class ActivityPrefsValue(
+internal data class ActivityPrefsValue(
     val heightMm: Short = 1700, // 170cm in mm (default height)
     val weightDag: Short = 7000, // 70kg in decagrams (default weight)
     val trackingEnabled: Boolean = false,
@@ -327,6 +327,10 @@ data class ActivityPrefsValue(
     val birthYear: Int? = null, // Phone-only; the watch only knows ageYears
     val gender: HealthGender = HealthGender.Female,
 ) {
+    /** The watch doesn't know the birth year: keep the stored one unless the watch changed the age. */
+    fun withBirthYearFrom(stored: ActivityPrefsValue?): ActivityPrefsValue =
+        copy(birthYear = stored?.birthYear?.takeIf { stored.ageYears == ageYears })
+
     /** Derives age from birth year, or birth year from age if it isn't known yet. */
     fun withBirthYear(currentYear: Int): ActivityPrefsValue = when (birthYear) {
         null -> copy(birthYear = currentYear - ageYears)
@@ -349,7 +353,7 @@ data class ActivityPrefsValue(
 }
 
 @Serializable
-data class UnitsDistanceValue(
+internal data class UnitsDistanceValue(
     val imperialUnits: Boolean = false, // false = metric (km/kg), true = imperial (mi/lb)
 ) {
     companion object {
@@ -362,7 +366,7 @@ data class UnitsDistanceValue(
 }
 
 @Serializable
-data class HrmPreferencesValue(
+internal data class HrmPreferencesValue(
     val enabled: Boolean = true,
     val measurementInterval: HRMonitoringInterval = HRMonitoringInterval.TenMin,
     val activityTrackingEnabled: Boolean = false,
@@ -388,7 +392,7 @@ data class HrmPreferencesValue(
 }
 
 @Serializable
-data class HeartRatePreferencesValue(
+internal data class HeartRatePreferencesValue(
     val restingHr: Short = 70,
     val elevatedHr: Short = 100,
     val maxHr: Short = 190, // 220 − default age (30)
@@ -433,7 +437,7 @@ data class HeartRatePreferencesValue(
     }
 }
 
-class ActivityPrefsBlobItem(
+internal class ActivityPrefsBlobItem(
     heightMm: UShort,
     weightDag: UShort,
     trackingEnabled: Boolean,
@@ -442,34 +446,34 @@ class ActivityPrefsBlobItem(
     ageYears: Byte,
     gender: Byte,
 ) : StructMappable(endianness = Endian.Little) {
-    val heightMm = SUShort(m, heightMm, endianness = Endian.Little)
-    val weightDag = SUShort(m, weightDag, endianness = Endian.Little)
-    val trackingEnabled = SByte(m, if (trackingEnabled) 0x01 else 0x00)
-    val activityInsightsEnabled = SByte(m, if (activityInsightsEnabled) 0x01 else 0x00)
-    val sleepInsightsEnabled = SByte(m, if (sleepInsightsEnabled) 0x01 else 0x00)
-    val ageYears = SByte(m, ageYears)
-    val gender = SByte(m, gender)
+    val heightMm: SUShort = SUShort(m, heightMm, endianness = Endian.Little)
+    val weightDag: SUShort = SUShort(m, weightDag, endianness = Endian.Little)
+    val trackingEnabled: SByte = SByte(m, if (trackingEnabled) 0x01 else 0x00)
+    val activityInsightsEnabled: SByte = SByte(m, if (activityInsightsEnabled) 0x01 else 0x00)
+    val sleepInsightsEnabled: SByte = SByte(m, if (sleepInsightsEnabled) 0x01 else 0x00)
+    val ageYears: SByte = SByte(m, ageYears)
+    val gender: SByte = SByte(m, gender)
 }
 
-class DistanceUnitsBlobItem(
+internal class DistanceUnitsBlobItem(
     imperialUnits: Boolean,
 ) : StructMappable(endianness = Endian.Little) {
-    val imperialUnits = SByte(m, if (imperialUnits) 0x01 else 0x00)
+    val imperialUnits: SByte = SByte(m, if (imperialUnits) 0x01 else 0x00)
 }
 
-class HrmPreferencesBlobItem(
+internal class HrmPreferencesBlobItem(
     enabled: Boolean,
     measurementInterval: Byte,
     hasMeasurementInterval: Boolean,
     activityTrackingEnabled: Boolean,
     hasActivityTrackingEnabled: Boolean,
 ) : StructMappable(endianness = Endian.Little) {
-    val enabled = SByte(m, if (enabled) 0x01 else 0x00)
-    val measurementInterval = SOptional(m, SByte(StructMapper(), measurementInterval), hasMeasurementInterval)
-    val activityTrackingEnabled = SOptional(m, SBoolean(StructMapper(), activityTrackingEnabled), hasActivityTrackingEnabled)
+    val enabled: SByte = SByte(m, if (enabled) 0x01 else 0x00)
+    val measurementInterval: SOptional<Byte> = SOptional(m, SByte(StructMapper(), measurementInterval), hasMeasurementInterval)
+    val activityTrackingEnabled: SOptional<Boolean> = SOptional(m, SBoolean(StructMapper(), activityTrackingEnabled), hasActivityTrackingEnabled)
 }
 
-class HeartRatePreferencesBlobItem(
+internal class HeartRatePreferencesBlobItem(
     restingHr: UByte,
     elevatedHr: UByte,
     maxHr: UByte,
@@ -477,28 +481,28 @@ class HeartRatePreferencesBlobItem(
     zone2Threshold: UByte,
     zone3Threshold: UByte,
 ) : StructMappable(endianness = Endian.Little) {
-    val restingHr = SUByte(m, restingHr)
-    val elevatedHr = SUByte(m, elevatedHr)
-    val maxHr = SUByte(m, maxHr)
-    val zone1Threshold = SUByte(m, zone1Threshold)
-    val zone2Threshold = SUByte(m, zone2Threshold)
-    val zone3Threshold = SUByte(m, zone3Threshold)
+    val restingHr: SUByte = SUByte(m, restingHr)
+    val elevatedHr: SUByte = SUByte(m, elevatedHr)
+    val maxHr: SUByte = SUByte(m, maxHr)
+    val zone1Threshold: SUByte = SUByte(m, zone1Threshold)
+    val zone2Threshold: SUByte = SUByte(m, zone2Threshold)
+    val zone3Threshold: SUByte = SUByte(m, zone3Threshold)
 }
 
-enum class HealthGender(
-    val value: Byte,
+public enum class HealthGender(
+    internal val value: Byte,
 ) {
     Female(0),
     Male(1),
     Other(2),
     ;
 
-    companion object {
-        fun fromInt(value: Byte) = entries.first { it.value == value }
+    public companion object {
+        internal fun fromInt(value: Byte): HealthGender = entries.first { it.value == value }
     }
 }
 
-enum class HRMonitoringInterval(val value: Byte) {
+public enum class HRMonitoringInterval(public val value: Byte) {
     FiveMin(4),
     TenMin(0),
     ThirtyMin(1),
@@ -506,11 +510,11 @@ enum class HRMonitoringInterval(val value: Byte) {
     Disabled(3),
     ;
 
-    fun isSupportedBy(firmwareVersion: FirmwareVersion): Boolean =
+    public fun isSupportedBy(firmwareVersion: FirmwareVersion): Boolean =
         this != FiveMin || firmwareVersion >= FW_HRM_FIVE_MIN
 
-    companion object {
-        fun fromInt(value: Byte) = entries.firstOrNull { it.value == value } ?: TenMin
+    public companion object {
+        internal fun fromInt(value: Byte): HRMonitoringInterval = entries.firstOrNull { it.value == value } ?: TenMin
     }
 }
 

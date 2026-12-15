@@ -78,6 +78,7 @@ internal actual val platformModule: Module = module {
     singleOf(::IosSystemGeolocation) bind SystemGeolocation::class
     singleOf(::OtherPebbleIosApps) bind OtherPebbleApps::class
     singleOf(::IosSystemContacts) bind SystemContacts::class
+    singleOf(::IosChatPlatform) bind ChatPlatform::class
     singleOf(::UnavailableSystemMessaging) bind SystemMessaging::class
     singleOf(::IosLegacyPhoneReceiver) bind LegacyPhoneReceiver::class
     singleOf(::PhoneBatteryMonitor)

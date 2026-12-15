@@ -54,6 +54,7 @@ public class RemoteTimelineEmulator internal constructor(
     private val timelineReminderRealDao: TimelineReminderRealDao,
     private val timelineNotificationRealDao: TimelineNotificationRealDao,
     private val permissions: AppPermissions,
+    private val strings: LibPebbleStringsFlow,
     private val locker: Locker,
 ) : HttpInterceptor {
     override val servedLocally: Boolean = true
@@ -113,12 +114,12 @@ public class RemoteTimelineEmulator internal constructor(
     }
 
     /** Callers check the app may add pins (`mayAddPins`). */
-    suspend fun insertPin(appUuid: Uuid, pin: TimelinePinJson) {
+    internal suspend fun insertPin(appUuid: Uuid, pin: TimelinePinJson) {
         val inserted = locker.mutateForLiveLockerApp(appUuid) {
             val existingPin = timelinePinRealDao.getPinsForWatchapp(appUuid)
                 .find { it.backingId == pin.id }
             val pinUuid = existingPin?.itemId ?: Uuid.random()
-            val timelinePin = asPin(jsonPin = pin, appUuid = appUuid, pinUuid = pinUuid)
+            val timelinePin = asPin(jsonPin = pin, appUuid = appUuid, pinUuid = pinUuid, strings = strings.value)
             //        logger.v { "insertPin: timelinePin=$timelinePin" }
             if (timelinePin == null) {
                 logger.w { "insert pin == null" }
@@ -132,7 +133,7 @@ public class RemoteTimelineEmulator internal constructor(
                 ?.let { timelineNotificationRealDao.insertOrReplace(it) }
             timelineReminderRealDao.markForDeletionByParentId(timelinePin.itemId)
             pin.reminders?.forEach { reminder ->
-                val timelineReminder = asReminder(jsonReminder = reminder, pinUuid = pinUuid)
+                val timelineReminder = asReminder(jsonReminder = reminder, pinUuid = pinUuid, strings = strings.value)
                 timelineReminder?.let { timelineReminderRealDao.insertOrReplace(it) }
             }
         }
@@ -174,7 +175,7 @@ public class RemoteTimelineEmulator internal constructor(
     internal suspend fun mayAddPins(appUuid: Uuid): Boolean =
         permissions.request(appUuid, PluginPermissions.TIMELINE) == PermissionDecision.Granted
 
-    suspend fun deletePin(appUuid: Uuid, pinIdentifier: String): Boolean {
+    internal suspend fun deletePin(appUuid: Uuid, pinIdentifier: String): Boolean {
         var deleted = false
         val liveApp = locker.mutateForLiveLockerApp(appUuid) {
             logger.v { "deletePin: pinIdentifier=$pinIdentifier" }

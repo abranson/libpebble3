@@ -7,9 +7,9 @@ import io.rebble.libpebblecommon.connection.bt.ble.transport.impl.KableGattConne
 import io.rebble.libpebblecommon.connection.bt.ble.transport.impl.kableBleScanner
 import io.rebble.libpebblecommon.di.ConnectionCoroutineScope
 
-actual fun libpebbleBleScanner(bleConfigFlow: io.rebble.libpebblecommon.BleConfigFlow): BleScanner = kableBleScanner(bleConfigFlow)
+internal actual fun libpebbleBleScanner(bleConfigFlow: io.rebble.libpebblecommon.BleConfigFlow): BleScanner = kableBleScanner(bleConfigFlow)
 
-actual fun libpebbleGattConnector(
+internal actual fun libpebbleGattConnector(
     identifier: PebbleBleIdentifier,
     platformIdentifier: PlatformIdentifier,
     scope: ConnectionCoroutineScope,

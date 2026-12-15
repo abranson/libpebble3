@@ -48,6 +48,7 @@ internal class PhoneCalendarSyncer(
     private val timelineReminderDao: TimelineReminderRealDao,
     private val watchConfig: WatchConfigFlow,
     private val vibePatternDao: VibePatternDao,
+    private val strings: LibPebbleStringsFlow,
     private val timelineWindowProvider: TimelineWindowProvider,
     private val retryDelay: Duration = 1.minutes,
 ) : Calendar {
@@ -76,10 +77,9 @@ internal class PhoneCalendarSyncer(
             libPebbleCoroutineScope.launch {
                 watchConfig.flow.map {
                     with(it.watchConfig) {
-                        listOf(calendarPins, calendarReminders, calendarShowDeclinedEvents, overrideCalendarVibePattern)
+                        listOf(calendarPins, calendarReminders, calendarShowDeclinedEvents, calendarPinColors, overrideCalendarVibePattern)
                     }
-                    }
-                    .distinctUntilChanged()
+                }.distinctUntilChanged()
                     .drop(1)
                     .collect { requestSync() }
             }
@@ -175,7 +175,7 @@ internal class PhoneCalendarSyncer(
                 syncEvents = sourceCalendar.syncEvents,
                 visible = sourceCalendar.visible,
                 writable = sourceCalendar.writable,
-            ) ?: sourceCalendar.inheritEnabledFrom(removedCalendars)
+            ) ?: sourceCalendar.inheritUserSettingsFrom(removedCalendars)
         }
         logger.d(
             "Got ${desiredCalendars.size} calendars from device, staging sync " +

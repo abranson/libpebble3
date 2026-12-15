@@ -122,7 +122,8 @@ public class FakeLibPebble : LibPebble {
         // No-op
     }
 
-    override val watches: Flow<List<PebbleDevice>> = MutableStateFlow(fakeWatches())
+    override val watches: StateFlow<List<PebbleDevice>> = MutableStateFlow(fakeWatches())
+    override val currentWatches: List<PebbleDevice> get() = watches.value
     override val connectionEvents: Flow<PebbleConnectionEvent> = MutableSharedFlow()
 
     override fun watchesDebugState(): String {
@@ -256,6 +257,10 @@ public class FakeLibPebble : LibPebble {
     override suspend fun setAppOrder(id: Uuid, order: Int) {
 
     }
+
+    override suspend fun setAppHiddenInLauncher(id: Uuid, hidden: Boolean) {
+    }
+
 
     override suspend fun setAppOrder(orderedIds: List<Uuid>): Boolean = true
 
@@ -403,6 +408,10 @@ public class FakeLibPebble : LibPebble {
     }
 
     override fun updateCalendarEnabled(calendarId: Int, enabled: Boolean) {
+        // No-op
+    }
+
+    override fun updateCalendarIcon(calendarId: Int, iconCode: String?) {
         // No-op
     }
 

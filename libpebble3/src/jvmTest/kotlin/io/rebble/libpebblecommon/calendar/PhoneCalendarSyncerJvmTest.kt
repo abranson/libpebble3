@@ -1,5 +1,8 @@
 package io.rebble.libpebblecommon.calendar
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import io.rebble.libpebblecommon.LibPebbleStringsFlow
+import io.rebble.libpebblecommon.LibPebbleStrings
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import io.rebble.libpebblecommon.WatchConfig
@@ -348,6 +351,7 @@ class PhoneCalendarSyncerJvmTest {
         libPebbleCoroutineScope = LibPebbleCoroutineScope(coroutineContext),
         timelineReminderDao = database.timelineReminderDao(),
         watchConfig = watchConfig.asFlow(),
+        strings = LibPebbleStringsFlow(MutableStateFlow(LibPebbleStrings())),
         timelineWindowProvider = DefaultTimelineWindowProvider(),
         vibePatternDao = database.vibePatternDao(),
         retryDelay = retryDelay,

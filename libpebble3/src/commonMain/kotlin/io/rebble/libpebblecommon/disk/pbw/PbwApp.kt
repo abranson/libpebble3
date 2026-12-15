@@ -60,9 +60,9 @@ internal fun PbwApp.bestVariantFor(watchType: WatchType): WatchType? =
     watchType.getCompatibleAppVariants().firstOrNull { getManifest(it) != null }
 
 /** False for a plugin-only pbw (a plugin, no watchapp binary for any platform). */
-fun PbwApp.hasWatchappBuild(): Boolean = WatchType.entries.any { getManifest(it) != null }
+internal fun PbwApp.hasWatchappBuild(): Boolean = WatchType.entries.any { getManifest(it) != null }
 
-fun PbwApp.toLockerEntry(
+internal fun PbwApp.toLockerEntry(
     now: Instant,
     orderIndex: Int,
     storeMetadata: StorePbwMetadata? = null,

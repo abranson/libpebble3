@@ -24,7 +24,7 @@ import java.util.Locale
  * Speech-to-text via Rebble's rebble-asr server (a Nuance NMSP-compatible endpoint). Ported from
  * the mobile app's RebbleAsrService; the wire protocol is identical, so this mirrors it closely.
  */
-class RebbleAsrService(
+internal class RebbleAsrService(
     private val httpClient: HttpClient,
 ) {
     companion object {

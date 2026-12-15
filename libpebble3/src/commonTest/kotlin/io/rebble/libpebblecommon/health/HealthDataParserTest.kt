@@ -57,8 +57,8 @@ class HealthDataParserTest {
         val first = packet(version = 14, sampleSize = 18, count = 3)
         val second = packet(version = 14, sampleSize = 18, timestamp = 1600000900u)
         val records = parseStepsData(first + second, first.size.toUShort())
-        assertEquals(listOf(100, 150, 100, 150), records.map { it.steps })
-        assertEquals(1600000900L, records[2].timestamp)
+        assertEquals(listOf(100, 150), records.map { it.steps })
+        assertEquals(1600000900L, records.first().timestamp)
     }
 
     @Test

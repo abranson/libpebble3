@@ -246,7 +246,7 @@ public data class InstalledLanguagePack internal constructor(
     val version: Int,
 )
 
-data class WatchLanguagePack(
+public data class WatchLanguagePack internal constructor(
     val slot: Int,
     val locale: String,
     val name: String,

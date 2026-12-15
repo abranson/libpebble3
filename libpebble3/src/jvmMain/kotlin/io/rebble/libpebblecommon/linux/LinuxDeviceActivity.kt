@@ -7,10 +7,10 @@ package io.rebble.libpebblecommon.linux
  * deliberately inactive. A distro may replace this binding with a local
  * implementation without extending the notification transport.
  */
-fun interface LinuxDeviceActivity {
-    fun isActiveAndUnlocked(): Boolean
+public fun interface LinuxDeviceActivity {
+    public fun isActiveAndUnlocked(): Boolean
 }
 
-object InactiveLinuxDeviceActivity : LinuxDeviceActivity {
-    override fun isActiveAndUnlocked() = false
+public object InactiveLinuxDeviceActivity : LinuxDeviceActivity {
+    override fun isActiveAndUnlocked(): Boolean = false
 }

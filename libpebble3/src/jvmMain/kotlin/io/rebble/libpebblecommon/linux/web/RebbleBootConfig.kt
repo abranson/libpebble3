@@ -19,12 +19,12 @@ import kotlinx.serialization.json.Json
  * account/dev token), and the locker endpoint (for per-app timeline tokens). Fetched once and
  * cached; every Rebble-backed daemon feature shares this one provider.
  */
-class RebbleBootConfigProvider private constructor(
+public class RebbleBootConfigProvider private constructor(
     private val token: () -> String?,
     private val nowMillis: () -> Long,
     private val fetchOverride: (suspend (String) -> RebbleBootConfig?)?,
 ) {
-    constructor(token: () -> String?) : this(token, System::currentTimeMillis, null)
+    public constructor(token: () -> String?) : this(token, System::currentTimeMillis, null)
 
     private val logger = Logger.withTag("RebbleBootConfig")
 
@@ -37,7 +37,7 @@ class RebbleBootConfigProvider private constructor(
     private var cachedAt = 0L
     private var cachedToken: String? = null
 
-    suspend fun get(): RebbleBootConfig? = mutex.withLock {
+    public suspend fun get(): RebbleBootConfig? = mutex.withLock {
         val accessToken = token()?.takeIf { it.isNotEmpty() }
         if (accessToken == null) {
             clearCache()
@@ -89,7 +89,7 @@ class RebbleBootConfigProvider private constructor(
         }
     }
 
-    companion object {
+    public companion object {
         internal fun forTest(
             token: () -> String?,
             nowMillis: () -> Long,
@@ -106,31 +106,31 @@ class RebbleBootConfigProvider private constructor(
 }
 
 @Serializable
-data class RebbleBootConfig(val config: Config) {
+public data class RebbleBootConfig(val config: Config) {
     @Serializable
-    data class Config(
+    public data class Config(
         val voice: Voice? = null,
         val links: Links? = null,
         val locker: Locker? = null,
     )
 
     @Serializable
-    data class Voice(val languages: List<Language> = emptyList()) {
+    public data class Voice(val languages: List<Language> = emptyList()) {
         @Serializable
-        data class Language(
+        public data class Language(
             val endpoint: String,
             @SerialName("four_char_locale") val fourCharLocale: String,
         )
     }
 
     @Serializable
-    data class Links(
+    public data class Links(
         @SerialName("authentication/me") val authenticationMe: String? = null,
         @SerialName("users/me") val usersMe: String? = null,
     )
 
     @Serializable
-    data class Locker(
+    public data class Locker(
         @SerialName("get_endpoint") val getEndpoint: String? = null,
         @SerialName("remove_endpoint") val removeEndpoint: String? = null,
     )

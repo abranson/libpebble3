@@ -31,6 +31,11 @@ room {
 // Non-mac machines cannot build iOS targets, so disable them
 val enableIosTarget = System.getProperty("os.name").contains("mac", ignoreCase = true)
 
+// JVM compiles the shared BLE interfaces against the original Kable distribution.
+configurations.matching { it.name.startsWith("jvm") }.configureEach {
+    exclude(group = "io.github.coredevices.kable")
+}
+
 kotlin {
     explicitApi()
     jvmToolchain(libs.versions.jvm.toolchain.get().toInt())
@@ -116,7 +121,8 @@ kotlin {
             api(libs.kotlinx.io.core)
             implementation(libs.kotlinx.io.okio)
             implementation(libs.okio)
-            implementation(libs.kable)
+            // The Core Devices fork only publishes mobile binaries.
+            compileOnly(libs.kable)
             implementation(libs.kmpio)
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.network)
@@ -141,6 +147,7 @@ kotlin {
         androidMain { kotlin.srcDir("src/mobileMain/kotlin") }
         iosMain { kotlin.srcDir("src/mobileMain/kotlin") }
         androidMain.dependencies {
+            implementation(libs.kable)
             implementation(libs.coredevices.speex)
             implementation(libs.androidx.core.ktx)
             implementation(libs.androidx.documentfile)
@@ -148,15 +155,16 @@ kotlin {
         }
 
         iosMain.dependencies {
+            implementation(libs.kable)
             implementation(libs.coredevices.speex)
             implementation(libs.ktor.client.darwin)
             implementation(libs.ktor.websockets)
         }
 
         jvmMain.dependencies {
+            implementation("com.juul.kable:kable-core:0.46.1")
             implementation("com.tianscar.javasound:javasound-speex:0.9.8")
             // Linux desktop GATT server + pairing/adapter state over BlueZ D-Bus.
-            // (Kable's JVM/btleplug backend for the central role comes transitively via libs.kable.)
             implementation(libs.bluez.dbus)
             // HttpClient() engine for the JVM target (android uses OkHttp, ios uses Darwin).
             implementation(libs.ktor.cio)

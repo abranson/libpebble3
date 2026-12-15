@@ -8,7 +8,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.newSingleThreadContext
 import kotlinx.coroutines.withContext
 
-actual class JsEngine actual constructor(
+internal actual class JsEngine actual constructor(
     appContext: AppContext,
     scope: CoroutineScope,
     name: String,

@@ -58,7 +58,7 @@ internal fun preparedBondRemovalSucceededAfterError(
     pairedAfterFailure: Boolean?,
 ): Boolean = isBluezDoesNotExist(error) || pairedAfterFailure == false
 
-data class LinuxBluezAdapter(
+public data class LinuxBluezAdapter(
     val path: String,
     val address: String,
     val powered: Boolean,
@@ -101,25 +101,25 @@ internal fun bluezDeviceFromManagedObject(
 }
 
 /** Optional native-Linux policy for choosing among multiple BlueZ adapters. */
-fun interface LinuxBluezAdapterSelector {
-    fun select(adapters: List<LinuxBluezAdapter>): String?
+public fun interface LinuxBluezAdapterSelector {
+    public fun select(adapters: List<LinuxBluezAdapter>): String?
 }
 
 private object BluezDependencies : LibPebbleKoinComponent
 
 /** A selected-adapter snapshot prepared before portable watch state is retired. */
-class BluezBondRemovalPlan internal constructor(
+public class BluezBondRemovalPlan internal constructor(
     addresses: Collection<String>,
     internal val adapter: BluetoothAdapter,
 ) {
-    val addresses: Set<String> = addresses.toCollection(linkedSetOf())
-    val adapterIndex: Int? = adapter.dbusPath
+    public val addresses: Set<String> = addresses.toCollection(linkedSetOf())
+    public val adapterIndex: Int? = adapter.dbusPath
         .takeIf(::isValidBluezAdapterPath)
         ?.removePrefix("/org/bluez/hci")
         ?.toIntOrNull()
 
     /** Blocking; call from Dispatchers.IO. */
-    fun removeAll(): Boolean = BluezManager.removePreparedBonds(this)
+    public fun removeAll(): Boolean = BluezManager.removePreparedBonds(this)
 }
 
 /** Generic default: use the first powered adapter, or the first adapter. */
@@ -139,7 +139,7 @@ internal fun selectAutomaticBluezAdapter(candidates: List<LinuxBluezAdapter>): S
  * its own connection to the same `bluetoothd`. Both coexist on one adapter because everything is
  * ultimately mediated by BlueZ.
  */
-object BluezManager {
+public object BluezManager {
     private val logger = Logger.withTag("BluezManager")
     private val discoveryCoordinator = BluezDiscoveryCoordinator()
     private val cleanupWorker = Executors.newSingleThreadExecutor { task ->
@@ -151,7 +151,7 @@ object BluezManager {
 
     /** Lazily connect to the system bus. Returns null if BlueZ/D-Bus is unavailable. */
     @Synchronized
-    fun deviceManagerOrNull(): DeviceManager? {
+    public fun deviceManagerOrNull(): DeviceManager? {
         manager?.let { return it }
         return try {
             // BlueZ replies to Device1.Connect only once the LE connection is up (or its own
@@ -170,13 +170,13 @@ object BluezManager {
         }
     }
 
-    val connection: DBusConnection?
+    public val connection: DBusConnection?
         get() = deviceManagerOrNull()?.dbusConnection
 
     @Volatile
     private var lastLoggedAdapterChoice: String? = null
 
-    fun defaultAdapter(): BluetoothAdapter? = try {
+    public fun defaultAdapter(): BluetoothAdapter? = try {
         val configuredPath = System.getenv(BLUEZ_ADAPTER_ENV)?.trim()?.takeIf { it.isNotEmpty() }
         if (configuredPath != null) {
             if (!isValidBluezAdapterPath(configuredPath)) {
@@ -235,7 +235,7 @@ object BluezManager {
     }
 
     /** Re-introspect devices beneath only the selected adapter. */
-    fun devicesOnDefaultAdapter(): List<BluetoothDevice> {
+    public fun devicesOnDefaultAdapter(): List<BluetoothDevice> {
         val dm = deviceManagerOrNull() ?: return emptyList()
         val adapter = defaultAdapter() ?: return emptyList()
         return try {
@@ -291,7 +291,7 @@ object BluezManager {
      *
      * Blocking; call from Dispatchers.IO.
      */
-    fun prepareBondRemoval(address: String, name: String): BluezBondRemovalPlan? {
+    public fun prepareBondRemoval(address: String, name: String): BluezBondRemovalPlan? {
         val dm = deviceManagerOrNull() ?: return null
         val adapter = defaultAdapter() ?: return null
         val devices = deviceSnapshots(adapter, dm) ?: return null
@@ -356,7 +356,7 @@ object BluezManager {
      * advertisement data, so they'd otherwise resurface on every scan even though they're already
      * set up. Blocking (re-introspects the tree); call from Dispatchers.IO.
      */
-    fun bondedAddresses(): Set<String> {
+    public fun bondedAddresses(): Set<String> {
         return deviceSnapshotsOnDefaultAdapter()
             ?.filter(LinuxBluezDevice::paired)
             ?.mapTo(hashSetOf(), LinuxBluezDevice::address)
@@ -370,7 +370,7 @@ object BluezManager {
      * bluez-dbus's device cache: the cache is keyed by adapter MAC, so it aliases a physical
      * controller and a virtual controller which expose the same address.
      */
-    fun findDevice(address: String): BluetoothDevice? {
+    public fun findDevice(address: String): BluetoothDevice? {
         val dm = deviceManagerOrNull() ?: return null
         val adapter = defaultAdapter() ?: return null
         return findDevice(address, adapter, dm)
@@ -421,7 +421,7 @@ object BluezManager {
      *
      * Blocking; call from Dispatchers.IO. Removing also disconnects.
      */
-    fun removeBond(address: String): Boolean {
+    public fun removeBond(address: String): Boolean {
         val dm = deviceManagerOrNull() ?: return false
         val adapter = defaultAdapter() ?: return false
         val device = findDevice(address, adapter, dm) ?: run {
@@ -538,7 +538,7 @@ object BluezManager {
      * again (a reboot also cleared it). Last-resort recovery on the connect-failure path;
      * drops every active BT connection on the adapter.
      */
-    fun powerCycleAdapter(): Boolean {
+    public fun powerCycleAdapter(): Boolean {
         val adapter = defaultAdapter() ?: return false
         return runCatching {
             logger.w { "power-cycling ${adapter.dbusPath} to recover the controller" }

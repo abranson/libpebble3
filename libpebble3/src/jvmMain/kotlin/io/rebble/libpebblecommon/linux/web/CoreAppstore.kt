@@ -20,14 +20,14 @@ private const val CORE_STORE_API = "https://appstore-api.repebble.com/api"
 private const val REBBLE_STORE_API = "https://appstore-api.rebble.io/api"
 
 /** A catalogue identifier scoped to the store that issued it. */
-class AppstoreListingId private constructor(val appId: String, val core: Boolean) {
-    val value: String get() = if (core) CORE_STORE_ID_PREFIX + appId else appId
-    val lookupUrl: String get() = "${if (core) CORE_STORE_API else REBBLE_STORE_API}/v1/apps/id/$appId"
+public class AppstoreListingId private constructor(public val appId: String, public val core: Boolean) {
+    public val value: String get() = if (core) CORE_STORE_ID_PREFIX + appId else appId
+    public val lookupUrl: String get() = "${if (core) CORE_STORE_API else REBBLE_STORE_API}/v1/apps/id/$appId"
 
-    companion object {
+    public companion object {
         private val appIdPattern = Regex("[0-9a-fA-F]{24}")
 
-        fun parse(value: String): AppstoreListingId? {
+        public fun parse(value: String): AppstoreListingId? {
             val core = value.startsWith(CORE_STORE_ID_PREFIX)
             val id = value.removePrefix(CORE_STORE_ID_PREFIX)
             if (!appIdPattern.matches(id)) return null
@@ -37,11 +37,11 @@ class AppstoreListingId private constructor(val appId: String, val core: Boolean
 }
 
 /** Public catalogue and package reads. Core account credentials are unnecessary. */
-object CoreAppstore {
+public object CoreAppstore {
     private val client by lazy(::newRebbleHttpClient)
     private val json = Json { ignoreUnknownKeys = true }
 
-    suspend fun downloadPbw(id: AppstoreListingId, hardware: String, destination: File): StorePbwMetadata? {
+    public suspend fun downloadPbw(id: AppstoreListingId, hardware: String, destination: File): StorePbwMetadata? {
         require(id.core)
         val lookup = client.get(id.lookupUrl) { parameter("hardware", hardware) }
         check(lookup.status.isSuccess()) { "Core store lookup returned ${lookup.status}" }
@@ -51,9 +51,9 @@ object CoreAppstore {
         return metadata
     }
 
-    fun lookupUrl(uuid: Uuid): String = "$CORE_STORE_API/v1/apps/uuid/$uuid"
+    public fun lookupUrl(uuid: Uuid): String = "$CORE_STORE_API/v1/apps/uuid/$uuid"
 
-    fun decodeMetadata(body: String, id: AppstoreListingId): StorePbwMetadata? {
+    public fun decodeMetadata(body: String, id: AppstoreListingId): StorePbwMetadata? {
         val app = json.decodeFromString<AppsResponse>(body).data.orEmpty().firstOrNull { it?.id == id.appId }
             ?: return null
         val uuid = app.uuid?.let { Uuid.parse(it) } ?: return null

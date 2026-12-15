@@ -53,7 +53,7 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
-class WatchManagerTest {
+internal class WatchManagerTest {
     // Watches present in the DB at WatchManager construction. Set before create().
     private var seededKnownWatches: List<KnownWatchItem> = emptyList()
     private var failBondedWatchInsert = false
@@ -319,6 +319,7 @@ class WatchManagerTest {
         }
         val analytics = object : LibPebbleAnalytics {
             override fun incrementHeartbeatCounter(name: String) {}
+            override fun recordHeartbeatDuration(name: String, duration: kotlin.time.Duration) {}
 
             override fun logEvent(
                 name: String,
@@ -439,7 +440,7 @@ class WatchManagerTest {
         yield()
 
         assertFalse(
-            watchManager.watches.value.any { device ->
+            watchManager.currentWatches.any { device ->
                 device is ActiveDevice || device is ConnectingPebbleDevice
             },
         )
@@ -586,7 +587,7 @@ class WatchManagerTest {
             watchManager.importBondedWatches(listOf(bondedCandidate())) { false },
         )
         assertEquals(emptyList<KnownWatchItem>(), seededKnownWatches)
-        assertEquals(0, watchManager.watches.value.size)
+        assertEquals(0, watchManager.currentWatches.size)
     }
 
     @Test
@@ -644,6 +645,8 @@ class WatchManagerTest {
             ),
         )
         val watchManager = create(backgroundScope)
+        watchManager.init()
+        watchManager.watches.first()
         watchManager.forget("D0:81:0A:D4:D7:CD".asPebbleBleIdentifier())
         seededKnownWatches = emptyList()
 
@@ -724,7 +727,7 @@ class WatchManagerTest {
             watchManager.importBondedWatches(listOf(bondedCandidate())) { true },
         )
         assertEquals(emptyList<KnownWatchItem>(), seededKnownWatches)
-        assertEquals(0, watchManager.watches.value.size)
+        assertEquals(0, watchManager.currentWatches.size)
     }
 
     @Test

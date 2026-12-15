@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
  *
  * Never throws on construction — with no session bus or no players it just reports null.
  */
-class LinuxSystemMusicControl(
+internal class LinuxSystemMusicControl(
     private val scope: LibPebbleCoroutineScope,
     private val mpris: MprisController,
     private val volume: VolumeControl,

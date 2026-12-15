@@ -142,7 +142,7 @@ internal fun LockerEntry.asMetadata(platform: WatchType, watchPermissions: UInt?
 private fun String.toVersionByte(): UByte =
     toUIntOrNull()?.coerceAtMost(UByte.MAX_VALUE.toUInt())?.toUByte() ?: 0u
 
-internal data class LockerEntryAppstoreData internal constructor(
+public data class LockerEntryAppstoreData internal constructor(
     val hearts: Int,
     val developerId: String,
     val timelineEnabled: Boolean,

@@ -1,5 +1,6 @@
 package io.rebble.libpebblecommon.connection.endpointmanager.timeline
 
+import io.rebble.libpebblecommon.messaging.usesSendTextRoutes
 import co.touchlab.kermit.Logger
 import io.rebble.libpebblecommon.LibPebbleStringsFlow
 import io.rebble.libpebblecommon.SystemAppIDs.CALENDAR_APP_UUID
@@ -15,6 +16,7 @@ import io.rebble.libpebblecommon.database.entity.TimelineNotification
 import io.rebble.libpebblecommon.database.entity.TimelinePin
 import io.rebble.libpebblecommon.database.entity.TimelineReminder
 import io.rebble.libpebblecommon.di.ConnectionCoroutineScope
+import io.rebble.libpebblecommon.packets.blobdb.TimelineActionType
 import io.rebble.libpebblecommon.packets.blobdb.TimelineAttribute
 import io.rebble.libpebblecommon.messaging.SendTextManager
 import io.rebble.libpebblecommon.packets.blobdb.TimelineIcon
@@ -56,6 +58,8 @@ internal class TimelineActionManager(
     private val reminderDao: TimelineReminderRealDao,
     private val pluginRegistry: PluginRegistry,
     private val pluginClient: PluginClient,
+    private val strings: LibPebbleStringsFlow,
+    private val chatManager: ChatManager,
     private val sendTextManager: SendTextManager,
 ) {
     companion object {
@@ -165,29 +169,32 @@ internal class TimelineActionManager(
         val itemId = invocation.itemId
         val actionId = invocation.actionId
         val result = try {
-            if (sendTextManager.handles(itemId)) {
+            if (usesSendTextRoutes && sendTextManager.handles(itemId)) {
                 sendTextManager.invoke(actionId, invocation.attributes)
             } else {
                 // Per-item overrides take precedence over the default pin/notification dispatch
                 // so callers can swap in custom behavior without touching the DB-backed model.
-                actionOverrides.actionHandlerOverrides[itemId]?.get(actionId)
-                    ?.invoke(invocation.attributes) ?: run {
-                    val pin = pinDao.getEntry(itemId)
-                    val reminder = if (pin == null) reminderDao.getEntry(itemId) else null
-                    if (pin != null) {
-                        handlePinAction(pin, invocation)
-                    } else if (reminder != null) {
-                        handleReminderAction(reminder, invocation)
-                    } else {
-                        val notification = notificationDao.getEntry(itemId)
-                        if (notification != null) {
-                            handleNotificationAction(notification, invocation)
+                actionOverrides.actionHandlerOverrides[itemId]?.get(actionId)?.invoke(invocation.attributes)
+                    ?: (if (invocation.ancs) {
+                        if (actionId == ChatRepliesEntry.MESSAGES_REPLY_ACTION_ID) chatManager.startMessagesReply(itemId, invocation.attributes) else failedResult()
+                    } else chatManager.sendMessagesReply(itemId, invocation.attributes))
+                    ?: if (itemId == ChatManager.SEND_SMS_ITEM_ID) chatManager.sendFromWatch(invocation.attributes) else run {
+                        val pin = pinDao.getEntry(itemId)
+                        val reminder = if (pin == null) reminderDao.getEntry(itemId) else null
+                        if (pin != null) {
+                            handlePinAction(pin, invocation)
+                        } else if (reminder != null) {
+                            handleReminderAction(reminder, invocation)
                         } else {
-                            logger.w { "Received action for unknown item $itemId" }
-                            failedResult()
+                            val notification = notificationDao.getEntry(itemId)
+                            if (notification != null) {
+                                handleNotificationAction(notification, invocation)
+                            } else {
+                                logger.w { "Received action for unknown item $itemId" }
+                                failedResult()
+                            }
                         }
                     }
-                }
             }
         } catch (e: CancellationException) {
             throw e

@@ -32,10 +32,15 @@ import io.rebble.libpebblecommon.database.dao.TimelineReminderRealDao
 import io.rebble.libpebblecommon.database.dao.VibePatternDao
 import io.rebble.libpebblecommon.database.dao.WatchPrefRealDao
 import io.rebble.libpebblecommon.database.dao.WeatherAppRealDao
-import io.rebble.libpebblecommon.database.entity.AppDataUsageEntity
 import io.rebble.libpebblecommon.database.entity.AppPrefsEntryDao
 import io.rebble.libpebblecommon.database.entity.AppPrefsEntryEntity
 import io.rebble.libpebblecommon.database.entity.AppPrefsEntrySyncEntity
+import io.rebble.libpebblecommon.database.entity.ChatContactEntity
+import io.rebble.libpebblecommon.database.entity.ChatContactSyncEntity
+import io.rebble.libpebblecommon.database.entity.ChatRepliesEntryDao
+import io.rebble.libpebblecommon.database.entity.ChatRepliesEntryEntity
+import io.rebble.libpebblecommon.database.entity.ChatRepliesEntrySyncEntity
+import io.rebble.libpebblecommon.database.entity.AppDataUsageEntity
 import io.rebble.libpebblecommon.database.entity.CalendarEntity
 import io.rebble.libpebblecommon.database.entity.ContactEntity
 import io.rebble.libpebblecommon.database.entity.HealthDataEntity
@@ -117,7 +122,7 @@ internal const val DATABASE_FILENAME = "libpebble3.db"
         SendTextCannedResponsesEntity::class,
         SendTextCannedResponsesSyncEntity::class,
     ],
-    version = 55,
+    version = 58,
     autoMigrations = [
         AutoMigration(from = 10, to = 11),
         AutoMigration(from = 11, to = 12),
@@ -162,6 +167,8 @@ internal const val DATABASE_FILENAME = "libpebble3.db"
         AutoMigration(from = 50, to = 51, spec = AutoMigration51::class),
         AutoMigration(from = 51, to = 52),
         AutoMigration(from = 52, to = 53),
+        AutoMigration(from = 54, to = 55),
+        AutoMigration(from = 56, to = 57),
     ],
     exportSchema = true,
 )
@@ -223,7 +230,7 @@ internal val MIGRATION_39_40: Migration = object : Migration(39, 40) {
 
 internal fun getRoomDatabase(ctx: AppContext): Database {
     return getDatabaseBuilder(ctx)
-        .addMigrations(MIGRATION_39_40, MIGRATION_53_54, MIGRATION_54_55)
+        .addMigrations(MIGRATION_39_40, MIGRATION_53_54, MIGRATION_55_56, MIGRATION_57_58)
         .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
         // V7 required a full re-create.
         .fallbackToDestructiveMigrationFrom(dropAllTables = true, 1, 2, 3, 4, 5, 6, 7, 8, 9)

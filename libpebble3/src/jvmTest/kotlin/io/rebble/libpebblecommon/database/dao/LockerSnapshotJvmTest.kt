@@ -38,7 +38,7 @@ class LockerSnapshotJvmTest {
             val inserted = entry("Inserted")
             val pin = buildTimelinePin(removed.id, Clock.System.now()) {}
             val reminder = buildTimelineReminder(pin.itemId, Clock.System.now()) {}
-            lockerDao.insertOrReplace(removed)
+            lockerDao.insertOrReplaceAndOrder(removed, syncLimit = Int.MAX_VALUE)
             pinDao.insertOrReplace(pin)
             reminderDao.insertOrReplace(reminder)
 
@@ -106,7 +106,7 @@ class LockerSnapshotJvmTest {
             val previouslyDeletedRemote = entry("Deleted remote", userToken = "deleted-token")
             val system = entry("System", systemApp = true, userToken = "system-token")
             val sideloaded = entry("Sideloaded", sideloaded = true, userToken = "sideloaded-token")
-            lockerDao.insertOrReplace(listOf(remote, previouslyDeletedRemote, system, sideloaded))
+            lockerDao.insertOrReplaceAndOrder(listOf(remote, previouslyDeletedRemote, system, sideloaded), syncLimit = Int.MAX_VALUE)
             lockerDao.markForDeletion(previouslyDeletedRemote.id)
 
             val remotePin = buildTimelinePin(remote.id, Clock.System.now()) {}
@@ -159,7 +159,7 @@ class LockerSnapshotJvmTest {
             val remote = entry("Remote", userToken = "remote-token")
             val pin = buildTimelinePin(remote.id, Clock.System.now()) {}
             val reminder = buildTimelineReminder(pin.itemId, Clock.System.now()) {}
-            lockerDao.insertOrReplace(remote)
+            lockerDao.insertOrReplaceAndOrder(remote, syncLimit = Int.MAX_VALUE)
             pinDao.insertOrReplace(pin)
             reminderDao.insertOrReplace(reminder)
             database.useWriterConnection {

@@ -38,7 +38,7 @@ import io.rebble.libpebblecommon.util.DataBuffer
 import kotlin.time.Instant
 
 @Dao
-interface HealthSettingsEntryRealDao : HealthSettingsEntryDao {
+internal interface HealthSettingsEntryRealDao : HealthSettingsEntryDao {
     /** Persist the health settings record as one durable Room transaction. */
     @Transaction
     suspend fun setWatchSettingsTransactionally(settings: HealthSettings) {

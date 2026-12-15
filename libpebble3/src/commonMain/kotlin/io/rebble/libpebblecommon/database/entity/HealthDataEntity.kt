@@ -41,4 +41,4 @@ public data class OverlayDataEntity(
 )
 
 /** Firmware HeartRateQuality: 5=acceptable, 6=good, 7=excellent. Keep other raw values stored. */
-fun HealthDataEntity.hasUsableSpo2(): Boolean = spo2Percent in 1..100 && spo2Quality in 5..7
+public fun HealthDataEntity.hasUsableSpo2(): Boolean = spo2Percent in 1..100 && spo2Quality in 5..7

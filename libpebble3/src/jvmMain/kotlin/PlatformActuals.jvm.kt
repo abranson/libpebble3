@@ -11,6 +11,6 @@ import io.rebble.libpebblecommon.packets.PhoneAppVersion
 // These actuals stay in libpebble3's jvmMain: a JVM `actual` must compile into
 // the same module as its commonMain `expect`. Applications provide their own
 // entrypoint and assemble the generic library for their target environment.
-actual fun getPlatform(): PhoneAppVersion.OSType = PhoneAppVersion.OSType.Android
+internal actual fun getPlatform(): PhoneAppVersion.OSType = PhoneAppVersion.OSType.Android
 
-actual fun performPlatformSpecificInit() {}
+internal actual fun performPlatformSpecificInit() {}

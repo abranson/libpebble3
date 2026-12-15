@@ -1,5 +1,6 @@
 package io.rebble.libpebblecommon.locker
 
+import io.rebble.libpebblecommon.messaging.usesSendTextRoutes
 import io.rebble.libpebblecommon.chat.chatSupported
 import co.touchlab.kermit.Logger
 import com.russhwolf.settings.Settings
@@ -25,6 +26,7 @@ import io.rebble.libpebblecommon.connection.WebAccountSession
 import io.rebble.libpebblecommon.connection.WebServices
 import io.rebble.libpebblecommon.connection.endpointmanager.blobdb.TimeProvider
 import io.rebble.libpebblecommon.database.dao.LockerAppPermissionDao
+import io.rebble.libpebblecommon.database.Database
 import io.rebble.libpebblecommon.database.dao.LockerEntryRealDao
 import io.rebble.libpebblecommon.database.dao.TimelinePinRealDao
 import io.rebble.libpebblecommon.database.dao.TimelineReminderRealDao
@@ -112,7 +114,7 @@ internal fun appsNeedingUpdatePrefetch(apps: List<AppVersionState>): List<Uuid> 
         !it.sideloaded && it.currentVersion !in it.cachedVersions && it.cachedVersions.isNotEmpty()
     }.map { it.id }
 
-interface AppFileReader {
+internal interface AppFileReader {
     suspend fun getAppFile(uuid: Uuid, name: String): String?
 }
 internal class LockerAccountSessionChangedException :
@@ -120,11 +122,7 @@ internal class LockerAccountSessionChangedException :
 
 internal class Locker internal constructor(
     private val watchManager: WatchManager,
-    private val lockerEntryDao: LockerEntryRealDao,
-    private val timelinePinDao: TimelinePinRealDao,
-    private val timelineReminderDao: TimelineReminderRealDao,
-    private val appPermissionDao: LockerAppPermissionDao,
-    private val watchPrefDao: WatchPrefRealDao,
+    database: Database,
     private val lockerPBWCache: LockerPBWCache,
     private val config: WatchConfigFlow,
     private val libPebbleCoroutineScope: LibPebbleCoroutineScope,
@@ -286,6 +284,13 @@ internal class Locker internal constructor(
         }.await()
     }
 
+    override suspend fun setAppHiddenInLauncher(id: Uuid, hidden: Boolean) {
+        val entry = lockerEntryDao.getEntry(id) ?: return
+        if (entry.systemApp || entry.hiddenInLauncher == hidden) return
+        lockerEntryDao.insertOrReplaceAndOrder(entry.copy(hiddenInLauncher = hidden), config.value.lockerSyncLimitV2)
+    }
+
+
     override suspend fun setAppOrder(orderedIds: List<Uuid>): Boolean =
         lockerEntryDao.setOrder(orderedIds, config.value.lockerSyncLimitV2)
 
@@ -344,7 +349,7 @@ internal class Locker internal constructor(
     }
 
     override suspend fun removeApp(id: Uuid): Boolean {
-        val connected = watchManager.watches.value.filterIsInstance<ConnectedPebbleDevice>()
+        val connected = watchManager.watches.first().filterIsInstance<ConnectedPebbleDevice>()
         if (!appRemoval.removeApp(id)) return false
         // A watch only erases an app's storage when the app is removed: re-added before the removal
         // reaches it, it's just upgraded. Its PKJS saves localStorage as it stops, so wait for that too.
@@ -408,7 +413,7 @@ internal class Locker internal constructor(
             configPage = info.configPage,
             configurable = entry.configurable || info.configPage != null,
         )
-        if (patched != entry) lockerEntryDao.insertOrReplace(patched)
+        if (patched != entry) lockerEntryDao.insertOrReplaceAndOrder(patched, config.value.lockerSyncLimitV2)
         return patched
     }
 
@@ -565,6 +570,7 @@ internal class Locker internal constructor(
                         active = existing.active,
                         grantedPermissions = existing.grantedPermissions,
                         watchPermissions = existing.watchPermissions,
+                        hiddenInLauncher = existing.hiddenInLauncher,
                     ).let { if (new.manifestVersion == null) it.withAppInfoOf(existing) else it }
                     if (newWithExistingLocalProps != existing && !existing.sideloaded) {
                         newWithExistingLocalProps
@@ -643,7 +649,10 @@ internal class Locker internal constructor(
             if (upgrade != null && (current == null || current.systemApp || current.type != new.type ||
                     current.version != upgrade.version || current.appstoreData?.storeId != upgrade.storeId)
             ) return@mutate null
-            var lockerEntry = new.copy(watchPermissions = current?.watchPermissions ?: 0)
+            var lockerEntry = new.copy(
+                watchPermissions = current?.watchPermissions ?: 0,
+                hiddenInLauncher = current?.hiddenInLauncher ?: false,
+            )
             if (current != null && upgrade != null) {
                 val metadata = lockerEntry.appstoreData
                 lockerEntry = lockerEntry.copy(
@@ -671,7 +680,7 @@ internal class Locker internal constructor(
             }
             // A plugin-only PBW never reaches the watch.
             val launches = if (loadOnWatch && type != AppType.Plugin) {
-                watchManager.watches.value.filterIsInstance<ConnectedPebbleDevice>().map {
+                watchManager.watches.first().filterIsInstance<ConnectedPebbleDevice>().map {
                     libPebbleCoroutineScope.async {
                         val entryStatus = lockerEntryDao.existsOnWatch(
                             it.identifier.asString,
@@ -792,12 +801,12 @@ internal class Locker internal constructor(
             .map { it.id }
         val systemAppsToInsert =
             SystemApps.entries.filter { force || !lockerApps.contains(it.uuid) }
-                .filter { it != SystemApps.Chat || chatSupported() }
+                .filter { it != SystemApps.Chat || usesSendTextRoutes || chatSupported() }
                 .map { systemApp ->
                     LockerEntry(
                         id = systemApp.uuid,
                         version = "",
-                        title = systemApp.name,
+                        title = if (usesSendTextRoutes && systemApp == SystemApps.Chat) "SendText" else systemApp.name,
                         type = systemApp.type.code,
                         developerName = "",
                         configurable = false,

@@ -4,7 +4,7 @@ import io.rebble.libpebblecommon.storage.SecureStorage
 import io.rebble.libpebblecommon.plugin.files.PluginFileSystem
 import kotlin.uuid.Uuid
 
-actual class AppContext(
+public actual class AppContext internal constructor(
     internal val secureStorageProvider: ((Uuid) -> SecureStorage)? = null,
     internal val pluginFileSystem: PluginFileSystem? = null,
 )

@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.Flow
  * empty list is how a non-subscriber presents. The ASR token is baked into that hostname; the POST
  * itself is unauthenticated (legacy Nuance).
  */
-class RebbleTranscriptionProvider(
+internal class RebbleTranscriptionProvider(
     private val bootConfig: RebbleBootConfigProvider,
 ) : TranscriptionProvider {
     private val logger = Logger.withTag("RebbleTranscription")

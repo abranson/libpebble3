@@ -14,7 +14,7 @@ import io.rebble.libpebblecommon.database.entity.setSendTextSettings
 import kotlin.uuid.Uuid
 
 @Dao
-interface SendTextContactRealDao : SendTextContactDao {
+internal interface SendTextContactRealDao : SendTextContactDao {
     @Query("SELECT * FROM SendTextContactEntity WHERE deleted = 0")
     suspend fun getAll(): List<SendTextContact>
 

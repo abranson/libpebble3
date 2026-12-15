@@ -3,6 +3,8 @@
  */
 package io.rebble.libpebblecommon.linux.weather
 
+import io.rebble.libpebblecommon.packets.blobdb.TimelineItemLayout
+import io.rebble.libpebblecommon.packets.blobdb.TimelineActionType
 import androidx.room.immediateTransaction
 import androidx.room.useWriterConnection
 import io.rebble.libpebblecommon.SystemAppIDs.WEATHER_APP_UUID
@@ -11,17 +13,16 @@ import io.rebble.libpebblecommon.database.entity.buildTimelinePin
 import io.rebble.libpebblecommon.di.LibPebbleKoinComponent
 import io.rebble.libpebblecommon.packets.blobdb.TimelineAttribute
 import io.rebble.libpebblecommon.packets.blobdb.TimelineIcon
-import io.rebble.libpebblecommon.packets.blobdb.TimelineItem
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 private object WeatherDependencies : LibPebbleKoinComponent
 
 /** Reconcile the six system Weather pin slots used by the Pebble mobile app. */
-class OpenMeteoWeatherPins internal constructor(private val database: Database) {
-    constructor() : this(WeatherDependencies.getKoin().get<Database>())
+public class OpenMeteoWeatherPins internal constructor(private val database: Database) {
+    public constructor() : this(WeatherDependencies.getKoin().get<Database>())
 
-    suspend fun replace(location: String, lastUpdated: Long, days: List<OpenMeteoPinDay>) {
+    public suspend fun replace(location: String, lastUpdated: Long, days: List<OpenMeteoPinDay>) {
         val pins = buildList {
             days.take(sunriseIds.size).forEachIndexed { index, day ->
                 day.sunriseEpochSeconds?.let {
@@ -51,7 +52,7 @@ class OpenMeteoWeatherPins internal constructor(private val database: Database) 
         sunrise: Boolean,
     ) = buildTimelinePin(WEATHER_APP_UUID, Instant.fromEpochSeconds(time)) {
         itemID = id
-        layout = TimelineItem.Layout.WeatherPin
+        layout = TimelineItemLayout.WeatherPin
         val icon = if (sunrise) TimelineIcon.Sunrise else TimelineIcon.Sunset
         attributes {
             title { if (sunrise) "Sunrise" else "Sunset" }
@@ -64,7 +65,7 @@ class OpenMeteoWeatherPins internal constructor(private val database: Database) 
             lastUpdated { Instant.fromEpochSeconds(updated) }
         }
         actions {
-            action(TimelineItem.Action.Type.OpenWatchapp) { attributes { title { "More" } } }
+            action(TimelineActionType.OpenWatchapp) { attributes { title { "More" } } }
         }
     }
 

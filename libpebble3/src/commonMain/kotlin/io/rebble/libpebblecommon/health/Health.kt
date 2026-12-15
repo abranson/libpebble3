@@ -45,7 +45,7 @@ import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock.System
 
-class Health(
+internal class Health(
     private val healthSettingsDao: HealthSettingsEntryRealDao,
     private val libPebbleCoroutineScope: LibPebbleCoroutineScope,
     private val healthDao: HealthDao,
@@ -492,7 +492,7 @@ public data class HealthSettings internal constructor(
 )
 
 /** Result of atomically initializing a previously empty health-settings store. */
-data class HealthSettingsInitialization(
+public data class HealthSettingsInitialization(
     val previous: HealthSettings,
     val current: HealthSettings,
 )

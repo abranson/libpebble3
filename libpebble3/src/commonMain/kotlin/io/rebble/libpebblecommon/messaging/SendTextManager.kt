@@ -18,33 +18,36 @@ import kotlinx.coroutines.sync.withLock
 import okio.Buffer
 import kotlin.uuid.Uuid
 
-data class SendTextRoute(
+// The Linux implementation routes watch actions through a configured messaging account.
+internal expect val usesSendTextRoutes: Boolean
+
+public data class SendTextRoute(
     val accountId: String,
     val recipient: String,
     val displayRecipient: String = recipient,
     val methodId: Uuid? = null,
 )
 
-data class SendTextFavorite(
+public data class SendTextFavorite(
     val name: String,
     val routes: List<SendTextRoute>,
     val contactId: Uuid? = null,
 )
 
-interface SendTextConfiguration {
-    suspend fun replaceSendTextConfiguration(
+public interface SendTextConfiguration {
+    public suspend fun replaceSendTextConfiguration(
         favorites: List<SendTextFavorite>,
         cannedResponses: List<String>,
     )
 }
 
-enum class SendMessageResult { Sent, Unavailable, Failed }
+public enum class SendMessageResult { Sent, Unavailable, Failed }
 
-interface SystemMessaging {
-    suspend fun sendMessage(accountId: String, recipient: String, text: String): SendMessageResult
+public interface SystemMessaging {
+    public suspend fun sendMessage(accountId: String, recipient: String, text: String): SendMessageResult
 }
 
-class UnavailableSystemMessaging : SystemMessaging {
+internal class UnavailableSystemMessaging : SystemMessaging {
     override suspend fun sendMessage(
         accountId: String,
         recipient: String,
@@ -52,7 +55,7 @@ class UnavailableSystemMessaging : SystemMessaging {
     ): SendMessageResult = SendMessageResult.Unavailable
 }
 
-class SendTextManager(
+internal class SendTextManager(
     private val contactsDao: SendTextContactRealDao,
     private val cannedDao: SendTextCannedResponsesDao,
     private val appPrefsDao: AppPrefsEntryDao,

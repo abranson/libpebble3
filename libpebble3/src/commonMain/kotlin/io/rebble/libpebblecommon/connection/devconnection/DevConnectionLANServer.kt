@@ -179,5 +179,5 @@ public class DevConnectionServer internal constructor(
     }
 }
 
-suspend fun WebSocketSession.send(message: StructMappable) =
+internal suspend fun WebSocketSession.send(message: StructMappable): Unit =
     send(message.toBytes().asByteArray())

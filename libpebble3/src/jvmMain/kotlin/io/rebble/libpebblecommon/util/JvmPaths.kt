@@ -11,7 +11,7 @@ import java.nio.file.Path as NioPath
  * `$XDG_CACHE_HOME` (default `~/.cache/libpebble3`), persisted data under `$XDG_DATA_HOME`
  * (default `~/.local/share/libpebble3`).
  */
-object JvmPaths {
+public object JvmPaths {
     private const val APP_DIR = "libpebble3"
 
     private fun env(name: String): String? = System.getenv(name)?.takeIf { it.isNotBlank() }
@@ -23,13 +23,13 @@ object JvmPaths {
         return path
     }
 
-    val cacheHome: NioPath
+    public val cacheHome: NioPath
         get() = ensure(Paths.get(env("XDG_CACHE_HOME") ?: "$home/.cache", APP_DIR))
 
-    val dataHome: NioPath
+    public val dataHome: NioPath
         get() = ensure(Paths.get(env("XDG_DATA_HOME") ?: "$home/.local/share", APP_DIR))
 
-    fun cacheSubdir(subdir: String): NioPath = ensure(cacheHome.resolve(subdir))
+    public fun cacheSubdir(subdir: String): NioPath = ensure(cacheHome.resolve(subdir))
 
-    fun dataSubdir(subdir: String): NioPath = ensure(dataHome.resolve(subdir))
+    public fun dataSubdir(subdir: String): NioPath = ensure(dataHome.resolve(subdir))
 }

@@ -28,11 +28,11 @@ private val logger = Logger.withTag("Pairing.jvm")
 private object PairingDependencies : LibPebbleKoinComponent
 
 /** Optional native-Linux pairing route used before direct BlueZ pairing. */
-fun interface LinuxPairingRequester {
-    fun requestPairing(address: String): Boolean
+public fun interface LinuxPairingRequester {
+    public fun requestPairing(address: String): Boolean
 }
 
-actual fun isBonded(identifier: PebbleBleIdentifier): Boolean {
+internal actual fun isBonded(identifier: PebbleBleIdentifier): Boolean {
     val device = BluezManager.findDevice(identifier.asString) ?: return false
     return try {
         device.isPaired == true
@@ -42,7 +42,7 @@ actual fun isBonded(identifier: PebbleBleIdentifier): Boolean {
     }
 }
 
-actual fun createBond(identifier: PebbleBleIdentifier): Boolean {
+internal actual fun createBond(identifier: PebbleBleIdentifier): Boolean {
     logger.d("createBond($identifier)")
     if (requestNativePairing(identifier.asString)) {
         return true
@@ -96,7 +96,7 @@ private fun requestNativePairing(address: String): Boolean =
         }
         ?: false
 
-actual fun getBluetoothDevicePairEvents(
+internal actual fun getBluetoothDevicePairEvents(
     context: AppContext,
     identifier: PebbleBleIdentifier,
     connectivityWatcher: ConnectivityWatcher,
@@ -126,7 +126,7 @@ actual fun getBluetoothDevicePairEvents(
     }
 }
 
-actual fun isBondedClassic(identifier: PebbleBtClassicIdentifier): Boolean {
+internal actual fun isBondedClassic(identifier: PebbleBtClassicIdentifier): Boolean {
     val device = BluezManager.findDevice(identifier.asString) ?: return false
     return try {
         device.isPaired == true
@@ -136,7 +136,7 @@ actual fun isBondedClassic(identifier: PebbleBtClassicIdentifier): Boolean {
     }
 }
 
-actual fun createBondClassic(identifier: PebbleBtClassicIdentifier): Boolean {
+internal actual fun createBondClassic(identifier: PebbleBtClassicIdentifier): Boolean {
     logger.d("createBondClassic($identifier)")
     if (requestNativePairing(identifier.asString)) {
         return true
@@ -173,7 +173,7 @@ actual fun createBondClassic(identifier: PebbleBtClassicIdentifier): Boolean {
     }
 }
 
-actual fun getBluetoothClassicDevicePairEvents(
+internal actual fun getBluetoothClassicDevicePairEvents(
     context: AppContext,
     identifier: PebbleBtClassicIdentifier,
 ): Flow<BluetoothClassicDevicePairEvent> = callbackFlow {

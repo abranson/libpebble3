@@ -31,10 +31,11 @@ class RebbleStoreMetadataJvmTest {
             val imported = pbw.toLockerEntry(now, 7, metadata)
             assertEquals("store-id", imported.appstoreData?.storeId)
             assertEquals("pbw-url", imported.appstoreData?.pbwLink)
-            assertTrue(imported.sideloaded)
+            assertTrue(original.sideloaded)
+            assertFalse(imported.sideloaded)
             assertEquals("99.0", imported.version)
             assertEquals(original.pbwVersionCode, imported.pbwVersionCode)
-            assertEquals(original.copy(version = "99.0").recordHashCode(), imported.recordHashCode())
+            assertEquals(original.copy(version = "99.0", sideloaded = false).recordHashCode(), imported.recordHashCode())
             assertEquals(original.platforms.map { it.name }, imported.platforms.map { it.name })
             val aplite = imported.platforms.first { it.name == "aplite" }
             assertEquals("preview-url", aplite.screenshotImageUrl)
@@ -86,7 +87,7 @@ class RebbleStoreMetadataJvmTest {
             dao.markForDeletion(entry.id)
             assertFalse(dao.associateStoreMetadata(metadata(entry.id)))
             assertNull(dao.getEntry(entry.id))
-            dao.insertOrReplace(entry.copy(sideloaded = false))
+            dao.insertOrReplaceAndOrder(entry.copy(sideloaded = false), syncLimit = Int.MAX_VALUE)
             assertFalse(dao.associateStoreMetadata(metadata(entry.id)))
         } finally {
             database.close()

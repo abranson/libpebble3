@@ -2,6 +2,7 @@ package io.rebble.libpebblecommon.database.entity
 
 import coredev.BlobDatabase
 import coredev.GenerateRoomEntity
+import coredev.SendDeletions
 import io.rebble.libpebblecommon.database.dao.BlobDbItem
 import io.rebble.libpebblecommon.database.dao.ValueParams
 import io.rebble.libpebblecommon.packets.blobdb.TimelineAttribute
@@ -16,7 +17,7 @@ import kotlin.uuid.Uuid
 private val sendTextJson = Json { ignoreUnknownKeys = true }
 
 @Serializable
-data class SendTextMethod(
+internal data class SendTextMethod(
     val id: Uuid,
     val accountId: String,
     val recipient: String,
@@ -29,9 +30,10 @@ data class SendTextMethod(
     windowBeforeSecs = -1,
     windowAfterSecs = -1,
     onlyInsertAfter = false,
-    sendDeletions = true,
+    sendDeletions = SendDeletions.All,
+    manualSync = false,
 )
-data class SendTextContact(
+internal data class SendTextContact(
     val contactId: Uuid,
     val name: String,
     val methodsJson: String,
@@ -69,9 +71,10 @@ data class SendTextContact(
     windowBeforeSecs = -1,
     windowAfterSecs = -1,
     onlyInsertAfter = false,
-    sendDeletions = true,
+    sendDeletions = SendDeletions.All,
+    manualSync = false,
 )
-data class SendTextCannedResponses(
+internal data class SendTextCannedResponses(
     val source: String,
     val responsesJson: String,
 ) : BlobDbItem {
@@ -81,16 +84,7 @@ data class SendTextCannedResponses(
     override fun key(): UByteArray = source.encodeToByteArray().toUByteArray()
 
     override fun value(params: ValueParams): UByteArray =
-        ubyteArrayOf(0u, 0u, 0u, 0u, 0u, 1u) + TimelineItem.Action(
-            actionID = 0u,
-            type = TimelineItem.Action.Type.Response,
-            attributes = listOf(
-                TimelineAttributeFactory.createStringListAttribute(
-                    TimelineAttribute.CannedResponse,
-                    responses,
-                )
-            ),
-        ).toBytes()
+        ChatRepliesEntry(source, responses).value(params)
 
     override fun recordHashCode(): Int = hashCode()
 
@@ -103,13 +97,13 @@ data class SendTextCannedResponses(
 }
 
 @Serializable
-data class SendTextMethodReference(
+internal data class SendTextMethodReference(
     val contactId: Uuid,
     val methodId: Uuid,
 )
 
 @Serializable
-data class SendTextPrefsValue(val methods: List<SendTextMethodReference>) {
+internal data class SendTextPrefsValue(val methods: List<SendTextMethodReference>) {
     fun asBytes(): UByteArray {
         val configured = methods.flatMap { reference ->
             (uuidBytes(reference.contactId) + uuidBytes(reference.methodId) + SEND_TEXT_METHOD_TYPE)
@@ -130,9 +124,9 @@ data class SendTextPrefsValue(val methods: List<SendTextMethodReference>) {
 
 internal fun uuidBytes(uuid: Uuid): UByteArray = SUUID(StructMapper(), uuid).toBytes()
 
-const val SEND_TEXT_CANNED_SOURCE = "com.pebble.sendText"
-const val SEND_TEXT_APP_CONFIG_KEY = "sendTextApp"
-const val SEND_TEXT_MAX_METHODS = 10
+public const val SEND_TEXT_CANNED_SOURCE: String = ChatRepliesEntry.KEY
+internal const val SEND_TEXT_APP_CONFIG_KEY = "sendTextApp"
+public const val SEND_TEXT_MAX_METHODS: Int = 10
 private const val SEND_TEXT_METHOD_RECORD_SIZE = 33
 private const val SEND_TEXT_METHOD_TYPE: UByte = 1u
 private const val SEND_TEXT_RECIPIENT_ATTRIBUTE_ID: UByte = 0x27u

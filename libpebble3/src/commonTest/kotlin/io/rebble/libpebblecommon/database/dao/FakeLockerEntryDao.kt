@@ -7,7 +7,7 @@ import io.rebble.libpebblecommon.database.entity.LockerEntrySyncEntity
 import kotlinx.coroutines.flow.Flow
 import kotlin.uuid.Uuid
 
-class FakeLockerEntryDao(
+internal class FakeLockerEntryDao(
     private val getEntryHandler: suspend (Uuid) -> LockerEntry? = { null },
 ) : LockerEntryDao {
     override fun dirtyRecordsForWatchInsert(

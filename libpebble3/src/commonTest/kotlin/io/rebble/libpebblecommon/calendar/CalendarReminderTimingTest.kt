@@ -1,6 +1,7 @@
 package io.rebble.libpebblecommon.calendar
 
-import io.rebble.libpebblecommon.packets.blobdb.TimelineItem
+import io.rebble.libpebblecommon.packets.blobdb.TimelineActionType
+import io.rebble.libpebblecommon.LibPebbleStrings
 import kotlinx.datetime.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -27,8 +28,8 @@ class CalendarReminderTimingTest {
             availability = CalendarEvent.Availability.Busy,
             status = CalendarEvent.Status.Confirmed, baseEventId = "event",
         )
-        val reminder = event.toTimelineReminder(start - 15.minutes, Uuid.random())
-        assertEquals(TimelineItem.Action.Type.Dismiss, reminder.content.actions.single().type)
+        val reminder = event.toTimelineReminder(start - 15.minutes, Uuid.random(), LibPebbleStrings())
+        assertEquals(TimelineActionType.Dismiss, reminder.content.actions.single().type)
     }
 
     @Test

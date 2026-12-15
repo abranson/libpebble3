@@ -18,12 +18,14 @@ import kotlin.uuid.Uuid
  * Executes watch-side notification actions through the same native-Linux
  * backend that supplied the notification. Mute remains local database policy.
  */
-class LinuxNotificationActionHandler(
+internal class LinuxNotificationActionHandler(
     private val listener: LinuxNotificationListener,
     private val notificationAppDao: NotificationAppRealDao,
     private val backend: LinuxNotificationBackend,
 ) : PlatformNotificationActionHandler, NotificationReplies {
     // The provider tracks actionable IDs, but cannot identify which one was displayed at a given time.
+    override fun canReplyToDisplayedNotification(at: Instant): Boolean = false
+
     override suspend fun replyToDisplayedNotification(text: String, at: Instant) =
         DisplayedNotificationReplyResult.Unsupported
 
