@@ -113,7 +113,7 @@ internal class SendTextManager(
         val routes = contactsDao.getAll().flatMap { it.methods }
             .filter { it.displayRecipient == displayedRecipient }
         if (routes.size != 1) {
-            logger.w { "Rejected Send Text action with ambiguous or unknown recipient" }
+            logger.w { "Rejected Chat action with ambiguous or unknown recipient" }
             return failedResult()
         }
         val route = routes.single()

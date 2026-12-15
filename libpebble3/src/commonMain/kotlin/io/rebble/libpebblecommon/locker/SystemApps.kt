@@ -21,7 +21,7 @@ public enum class SystemApps(
     Health(SystemAppIDs.HEALTH_APP_UUID, "Health", AppType.Watchapp, ALL_EXCEPT_APLITE, defaultOrder = if (usesSendTextRoutes) -4 else -5),
     Chat(
         SystemAppIDs.SMS_APP_UUID,
-        if (usesSendTextRoutes) "Send Text" else "Chat",
+        "Chat",
         AppType.Watchapp,
         if (usesSendTextRoutes) ALL_EXCEPT_APLITE else WatchType.entries,
         defaultOrder = if (usesSendTextRoutes) -7 else -4,

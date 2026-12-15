@@ -806,7 +806,7 @@ internal class Locker internal constructor(
                     LockerEntry(
                         id = systemApp.uuid,
                         version = "",
-                        title = if (usesSendTextRoutes && systemApp == SystemApps.Chat) "SendText" else systemApp.name,
+                        title = systemApp.name,
                         type = systemApp.type.code,
                         developerName = "",
                         configurable = false,

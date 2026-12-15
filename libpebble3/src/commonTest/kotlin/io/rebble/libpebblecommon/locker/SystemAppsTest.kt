@@ -12,7 +12,7 @@ class SystemAppsTest {
     fun sendTextIsAvailableOnTimeEraWatches() {
         val sendText = SystemApps.entries.single { it.uuid == SystemAppIDs.SMS_APP_UUID }
 
-        assertEquals(if (usesSendTextRoutes) "Send Text" else "Chat", sendText.displayName)
+        assertEquals("Chat", sendText.displayName)
         assertEquals(AppType.Watchapp, sendText.type)
         assertEquals(!usesSendTextRoutes, WatchType.APLITE in sendText.compatiblePlatforms)
         assertTrue(WatchType.BASALT in sendText.compatiblePlatforms)

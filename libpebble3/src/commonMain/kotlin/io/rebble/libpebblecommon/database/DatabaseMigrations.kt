@@ -22,6 +22,12 @@ internal val MIGRATION_55_56 = object : Migration(55, 56) {
 // Older Linux databases can already have the Send Text tables and oxygen columns.
 internal val MIGRATION_57_58 = object : Migration(57, 58) {
     override fun migrate(connection: SQLiteConnection) {
+        // System apps are local. Keep the existing launcher position and messaging routes.
+        connection.execSQL("""
+            UPDATE LockerEntryEntity SET title = 'Chat'
+            WHERE systemApp = 1 AND id = '0863fc6a-66c5-4f62-ab8a-82ed00a98b5d'
+              AND title = 'SendText'
+        """.trimIndent())
         connection.addColumnIfMissing("health_data", "spo2Percent", "INTEGER NOT NULL DEFAULT 0")
         connection.addColumnIfMissing("health_data", "spo2Quality", "INTEGER NOT NULL DEFAULT 0")
         connection.execSQL("""
