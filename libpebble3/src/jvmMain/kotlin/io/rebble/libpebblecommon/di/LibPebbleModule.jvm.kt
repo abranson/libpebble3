@@ -3,6 +3,7 @@ package io.rebble.libpebblecommon.di
 import io.rebble.libpebblecommon.calendar.PlatformCalendarActionHandler
 import io.rebble.libpebblecommon.calendar.SystemCalendar
 import io.rebble.libpebblecommon.calls.LegacyPhoneReceiver
+import io.rebble.libpebblecommon.calls.SystemCallFilter
 import io.rebble.libpebblecommon.calls.SystemCallLog
 import io.rebble.libpebblecommon.connection.OtherPebbleApps
 import io.rebble.libpebblecommon.connection.PhoneCapabilities
@@ -115,6 +116,7 @@ internal actual val platformModule: Module = module {
     // Still stubbed everywhere: no OS equivalent wired up (yet).
     singleOf(::JvmNotificationAppsSync) bind NotificationAppsSync::class
     singleOf(::JvmPlatformCalendarActionHandler) bind PlatformCalendarActionHandler::class
+    singleOf(::JvmSystemCallFilter) bind SystemCallFilter::class
     singleOf(::JvmSystemCallLog) bind SystemCallLog::class
     singleOf(::JvmOtherPebbleApps) bind OtherPebbleApps::class
     singleOf(::PhoneBatteryMonitor)

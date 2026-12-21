@@ -8,6 +8,7 @@ import io.rebble.libpebblecommon.calendar.SystemCalendar
 import io.rebble.libpebblecommon.calls.Call
 import io.rebble.libpebblecommon.calls.LegacyPhoneReceiver
 import io.rebble.libpebblecommon.calls.MissedCall
+import io.rebble.libpebblecommon.calls.SystemCallFilter
 import io.rebble.libpebblecommon.calls.SystemCallLog
 import io.rebble.libpebblecommon.connection.LibPebble
 import io.rebble.libpebblecommon.connection.OtherPebbleApp
@@ -61,6 +62,11 @@ internal class JvmSystemCalendar : SystemCalendar {
 internal class JvmPlatformCalendarActionHandler : PlatformCalendarActionHandler {
     override suspend fun invoke(pin: TimelinePin, action: BaseAction): TimelineActionResult =
         TimelineActionResult(success = false, icon = TimelineIcon.NotificationFlag, title = "")
+}
+
+// Linux has no portable per-caller Do Not Disturb policy. Keep forwarding calls.
+internal class JvmSystemCallFilter : SystemCallFilter {
+    override suspend fun allowsCall(number: String): Boolean = true
 }
 
 internal class JvmSystemCallLog : SystemCallLog {
