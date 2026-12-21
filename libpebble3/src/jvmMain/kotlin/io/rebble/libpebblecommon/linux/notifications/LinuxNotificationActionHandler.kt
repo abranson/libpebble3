@@ -49,6 +49,11 @@ internal class LinuxNotificationActionHandler(
             WatchAction.MuteApp -> muteApp(active)
             WatchAction.Open -> execute(active, LinuxNotificationCommand.Open, "Opened")
             WatchAction.Reply -> reply(active, attributes)
+            is WatchAction.Invoke -> if (watchAction.action.acceptsText) {
+                reply(active, attributes, watchAction.action.token)
+            } else {
+                execute(active, LinuxNotificationCommand.Invoke(watchAction.action.token), "Done")
+            }
         }
     }
 
@@ -83,6 +88,7 @@ internal class LinuxNotificationActionHandler(
     private suspend fun reply(
         active: ActiveNotification,
         attributes: List<TimelineItem.Attribute>,
+        token: UInt? = null,
     ): TimelineActionResult {
         val title = attributes.filter { it.attributeId.get() == TimelineAttribute.Title.id }
             .singleOrNull()
@@ -90,12 +96,17 @@ internal class LinuxNotificationActionHandler(
             ?.asByteArray()
             ?: return failed()
         val text = try {
-            title.decodeToString(throwOnInvalidSequence = true)
+            title.decodeToString(throwOnInvalidSequence = true).removeSuffix("\u0000")
         } catch (_: java.nio.charset.CharacterCodingException) {
             return failed()
         }
-        if (text.isBlank() || '\u0000' in text || title.size > MAX_REPLY_BYTES) return failed()
-        return execute(active, LinuxNotificationCommand.Reply(text), "Replied")
+        if (text.isBlank() || '\u0000' in text || text.encodeToByteArray().size > MAX_REPLY_BYTES) return failed()
+        val command = if (token == null) {
+            LinuxNotificationCommand.Reply(text)
+        } else {
+            LinuxNotificationCommand.Invoke(token, text)
+        }
+        return execute(active, command, "Replied")
     }
 
     private fun failed() =

@@ -15,7 +15,11 @@ public sealed interface LinuxNotificationCommand {
     public data object Dismiss : LinuxNotificationCommand
     public data object Open : LinuxNotificationCommand
     public data class Reply(val text: String) : LinuxNotificationCommand
+    public data class Invoke(val token: UInt, val text: String? = null) : LinuxNotificationCommand
 }
+
+/** The token is opaque to the watch and is only valid for the live notification. */
+public data class LinuxNotificationAction(val token: UInt, val label: String, val acceptsText: Boolean)
 
 /** Desktop-independent notification data consumed by the native-Linux pipeline. */
 public data class LinuxNotification(
@@ -26,6 +30,8 @@ public data class LinuxNotification(
     val hasDefaultAction: Boolean = false,
     val hasReplyAction: Boolean = false,
     val image: LinuxNotificationImage? = null,
+    val actions: List<LinuxNotificationAction> = emptyList(),
+    val cannedResponses: List<String>? = null,
 )
 
 public sealed interface LinuxNotificationEvent {
@@ -122,7 +128,7 @@ internal class FreedesktopNotificationBackend(
                 sessionCall(action.service, action.path, action.iface, action.method)
             }
 
-            is LinuxNotificationCommand.Reply -> false
+            is LinuxNotificationCommand.Reply, is LinuxNotificationCommand.Invoke -> false
         }
     }
 

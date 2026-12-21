@@ -30,6 +30,7 @@ internal sealed class WatchAction {
     data object Reply : WatchAction()
     data object MuteApp : WatchAction()
     data object Open : WatchAction()
+    data class Invoke(val action: LinuxNotificationAction) : WatchAction()
 }
 
 internal data class ActiveNotification(
@@ -144,7 +145,7 @@ internal class LinuxNotificationListener(
                         LinuxNotificationEvent.Reset -> onReset(libPebble)
                     }
                 } catch (e: Exception) {
-                    logger.e("error handling $event", e)
+                    logger.e("error handling native notification event", e)
                 }
             }
         }
@@ -186,7 +187,8 @@ internal class LinuxNotificationListener(
         if (replaced != null && replaced.packageName == mapped.packageName &&
             replaced.title == mapped.title && replaced.body == mapped.body &&
             (WatchAction.Open in replaced.actions) == n.hasDefaultAction &&
-            (WatchAction.Reply in replaced.actions) == n.hasReplyAction && replaced.image == n.image
+            (WatchAction.Reply in replaced.actions) == n.hasReplyAction && replaced.image == n.image &&
+            replaced.actions.filterIsInstance<WatchAction.Invoke>().map { it.action } == n.actions
         ) {
             // Same content re-posted (e.g. progress/hint update): nothing new for the watch.
             tracker.remap(replaced.itemId, replaced.notificationId, n.id)
@@ -204,6 +206,7 @@ internal class LinuxNotificationListener(
         val imageAspect = n.image?.takeIf { app.sendImages && notificationConfig.value.sendNotificationImages }
             ?.takeIf { imageStore.put(itemId, it) }?.aspect
         val watchActions = mutableListOf<WatchAction>()
+        val responses = n.cannedResponses ?: notificationConfig.value.cannedResponses
         val notification = buildTimelineNotification(
             parentId = ANDROID_NOTIFICATIONS_UUID,
             timestamp = n.timestamp ?: Clock.System.now(),
@@ -230,10 +233,19 @@ internal class LinuxNotificationListener(
                     action(TimelineActionType.Response) {
                         attributes {
                             title { "Reply" }
-                            cannedResponse { notificationConfig.value.cannedResponses }
+                            cannedResponse { responses }
                         }
                     }
                     watchActions += WatchAction.Reply
+                }
+                for (native in n.actions) {
+                    action(if (native.acceptsText) TimelineActionType.Response else TimelineActionType.Generic) {
+                        attributes {
+                            title { native.label }
+                            if (native.acceptsText) cannedResponse { responses }
+                        }
+                    }
+                    watchActions += WatchAction.Invoke(native)
                 }
                 if (n.hasDefaultAction) {
                     action(TimelineActionType.Generic) {
